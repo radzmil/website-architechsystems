@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+{% block content %}
+{# ================================================================ HERO #}
+<section class="relative overflow-hidden border-b border-zinc-800">
+    <div class="absolute inset-0 bg-gradient-to-br from-emerald-950/40 via-transparent to-transparent pointer-events-none" aria-hidden="true"></div>
+    <div class="relative max-w-6xl mx-auto px-6 pt-16 pb-14 md:pt-20 md:pb-16">
+        <p class="text-emerald-400 text-xs font-mono uppercase tracking-[0.25em] mb-4">Architech Systems // Scraper</p>
+        <div class="grid md:grid-cols-[1.3fr_1fr] gap-10 items-center">
+            <div>
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white leading-tight mb-5"
+                    data-ms="Cari 50 Nombor Perniagaan dalam 20 Minit"
+                    data-en="Find 50 Business Numbers in 20 Minutes">
+                    Cari 50 Nombor Perniagaan dalam 20 Minit
+                </h1>
+                <p class="text-zinc-400 text-base md:text-lg leading-relaxed mb-8 max-w-xl"
+                   data-ms="Masukkan kata kunci. Software membuka Google Maps, membaca nombor telefon setiap perniagaan, dan menghasilkan CSV siap untuk kempen WhatsApp — tanpa anda menaip satu nombor pun."
+                   data-en="Type a keyword. The software opens Google Maps, reads each business's phone number, and produces a CSV ready for your WhatsApp campaign — without typing a single number.">
+                    Masukkan kata kunci. Software membuka Google Maps, membaca nombor telefon setiap perniagaan, dan menghasilkan CSV siap untuk kempen WhatsApp — tanpa anda menaip satu nombor pun.
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    {% if download_url %}
+                    <a href="{{ download_url }}" rel="noopener"
+                       class="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-6 py-3 font-semibold text-zinc-900 transition">
+                        <i class="fa-solid fa-download" aria-hidden="true"></i>
+                        <span data-ms="Muat Turun (Percubaan 14 Hari)" data-en="Download (14-Day Trial)">Download (14-Day Trial)</span>
+                    </a>
+                    {% else %}
+                    <span class="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-6 py-3 font-semibold text-zinc-400">
+                        <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                        <span data-ms="Muat turun segera" data-en="Download coming soon">Download coming soon</span>
+                    </span>
+                    {% endif %}
+                    {% if demo_video %}
+                    <a href="#demo"
+                       class="inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-6 py-3 font-semibold text-emerald-200 transition">
+                        <i class="fa-solid fa-circle-play" aria-hidden="true"></i>
+                        <span data-ms="Tengok Demo Video" data-en="Watch Demo Video">Watch Demo Video</span>
+                    </a>
+                    {% endif %}
+                    <a href="#harga" class="inline-flex items-center gap-2 rounded-xl border border-zinc-700 hover:border-emerald-500 px-6 py-3 font-semibold text-zinc-200 transition">
+                        <span data-ms="RM{{ packages[0].price }} Tahun Pertama" data-en="RM{{ packages[0].price }} First Year">RM{{ packages[0].price }} First Year</span>
+                    </a>
+                </div>
+                <p class="text-xs text-zinc-500 mt-5 font-mono">
+                    v{{ version }} &middot; Windows 10/11 &middot; {{ size_mb }} MB
+                    &middot; <span data-ms="percubaan 14 hari percuma" data-en="free 14-day trial">free 14-day trial</span>
+                </p>
+            </div>
+            <div class="flex justify-center">
+                <div class="rounded-2xl border border-emerald-500/30 bg-zinc-950/80 p-6 w-full max-w-[300px] shadow-2xl">
+                    <p class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-3">Output CSV</p>
+                    <pre class="text-[11px] font-mono text-zinc-300 leading-relaxed whitespace-pre-wrap">Nama Bisnes,No Telefon,Kategori
+Dk Salon,601112950065,Salon Kecantikan
+Nimroc Barbershop,60108210268,Gunting Rambut
+Musa Salon,601164026929,Gunting Rambut
+OXYGEN BARBERSHOP,601125162620,Salun Rambut</pre>
+                    <p class="text-[10px] font-mono text-emerald-400 mt-3">4 prospek · siap untuk WhatsApp</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{# ---------------------------------------------------- masalah / perbandingan #}
+<section class="max-w-6xl mx-auto px-6 py-14 md:py-16">
+    <h2 class="text-2xl font-bold text-white mb-3" data-ms="Cara Lama vs Architech Scraper" data-en="The Old Way vs Architech Scraper">Cara Lama vs Architech Scraper</h2>
+    <p class="text-zinc-400 mb-8 max-w-2xl" data-ms="Mencari prospek secara manual mengambil masa berjam-jam. Software ini menyelesaikannya dalam minit." data-en="Finding prospects manually takes hours. This software does it in minutes.">
+        Mencari prospek secara manual mengambil masa berjam-jam. Software ini menyelesaikannya dalam minit.
+    </p>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm border border-zinc-800 rounded-xl overflow-hidden">
+            <thead class="bg-zinc-900">
+                <tr>
+                    <th class="text-left px-5 py-3 font-semibold text-zinc-400" data-ms="Tanpa software" data-en="Without software">Without software</th>
+                    <th class="text-left px-5 py-3 font-semibold text-emerald-400" data-ms="Dengan Architech Scraper" data-en="With Architech Scraper">With Architech Scraper</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-800">
+                <tr class="bg-zinc-950/40"><td class="px-5 py-3 text-zinc-400" data-ms="Buka Google Maps, scroll berjam-jam" data-en="Open Google Maps, scroll for hours">Open Google Maps, scroll for hours</td><td class="px-5 py-3 text-zinc-200" data-ms="Taip kata kunci sekali" data-en="Type the keyword once">Type the keyword once</td></tr>
+                <tr class="bg-zinc-950/40"><td class="px-5 py-3 text-zinc-400" data-ms="Klik setiap perniagaan satu-satu" data-en="Click every business one by one">Click every business one by one</td><td class="px-5 py-3 text-zinc-200" data-ms="Software buka sendiri" data-en="Software opens them automatically">Software opens them automatically</td></tr>
+                <tr class="bg-zinc-950/40"><td class="px-5 py-3 text-zinc-400" data-ms="Salin nombor telefon manual" data-en="Copy phone numbers manually">Copy phone numbers manually</td><td class="px-5 py-3 text-zinc-200" data-ms="Semua nombor dikumpul automatik" data-en="All numbers collected automatically">All numbers collected automatically</td></tr>
+                <tr class="bg-zinc-950/40"><td class="px-5 py-3 text-zinc-400" data-ms="Tampal dalam Excel, mudah tersilap" data-en="Paste into Excel, easy to mistype">Paste into Excel, easy to mistype</td><td class="px-5 py-3 text-zinc-200" data-ms="Klik &quot;Simpan CSV&quot;" data-en="Click &quot;Save CSV&quot;">Click "Save CSV"</td></tr>
+                <tr class="bg-zinc-950/40"><td class="px-5 py-3 text-zinc-400 font-semibold" data-ms="3 jam untuk 20 prospek" data-en="3 hours for 20 prospects">3 hours for 20 prospects</td><td class="px-5 py-3 text-emerald-400 font-semibold" data-ms="20 minit untuk 50 prospek" data-en="20 minutes for 50 prospects">20 minutes for 50 prospects</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{# ------------------------------------------------------- cara ia bekerja #}
+<section class="border-y border-zinc-800 bg-zinc-950/60">
+    <div class="max-w-6xl mx-auto px-6 py-14 md:py-16">
+        <h2 class="text-2xl font-bold text-white mb-3" data-ms="Empat Langkah Mudah" data-en="Four Simple Steps">Four Simple Steps</h2>
+        <p class="text-zinc-400 mb-8 max-w-2xl" data-ms="Tiada tetapan rumit. Tiada arahan terminal." data-en="No complex setup. No terminal commands.">No complex setup. No terminal commands.</p>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {% set steps = [
+                ('1', 'Masukkan kata kunci', 'Enter a keyword', 'Contoh: &quot;klinik gigi Shah Alam&quot;', 'Example: &quot;dental clinic Shah Alam&quot;'),
+                ('2', 'Tekan MULA CARI', 'Press START', 'Software membuka Google Maps dan mencari.', 'The software opens Google Maps and searches.'),
+                ('3', 'Semak dalam log', 'Check the live log', 'Setiap prospek dipaparkan semasa dikumpul.', 'Every prospect appears as it is collected.'),
+                ('4', 'Simpan CSV', 'Save the CSV', 'Nama bisnes, nombor telefon, kategori.', 'Business name, phone number, category.'),
+            ] %}
+            {% for num, t_ms, t_en, b_ms, b_en in steps %}
+            <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5">
+                <div class="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mb-4">
+                    <span class="text-emerald-400 font-mono font-bold text-sm">{{ num }}</span>
+                </div>
+                <h3 class="font-bold text-white text-sm mb-2" data-ms="{{ t_ms }}" data-en="{{ t_en }}">{{ t_en }}</h3>
+                <p class="text-xs text-zinc-400 leading-relaxed" data-ms="{{ b_ms }}" data-en="{{ b_en }}">{{ b_en }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+
+{# --------------------------------------------------------------- ciri #}
+<section class="max-w-6xl mx-auto px-6 py-14 md:py-16">
+    <h2 class="text-2xl font-bold text-white mb-8" data-ms="Apa Yang Anda Dapat" data-en="What You Get">What You Get</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% set features = [
+            ('fa-map-location-dot', 'Carian kata kunci', 'Keyword search', 'Cari beratus perniagaan dengan satu kata kunci.', 'Find hundreds of businesses with one keyword.'),
+            ('fa-phone', 'Nombor telefon sah', 'Valid phone numbers', 'Dinormalisasi ke format 60XXXXXXXXX siap untuk WhatsApp.', 'Normalised to 60XXXXXXXXX format, ready for WhatsApp.'),
+            ('fa-file-csv', 'Eksport CSV', 'CSV export', 'Import terus ke Excel, CRM, atau alat pemasaran anda.', 'Import directly into Excel, CRM, or your marketing tool.'),
+            ('fa-shield-halved', 'Cooldown automatik', 'Automatic cooldown', 'Akaun Google anda dilindungi daripada permintaan berlebihan.', 'Your Google account is protected from excessive requests.'),
+            ('fa-list-check', 'Log langsung', 'Live log', 'Nampak setiap prospek semasa ia dikumpul — tiada tekaan.', 'See every prospect as it is collected — no guessing.'),
+            ('fa-ban', 'Batal bila-bila masa', 'Cancel anytime', 'Dah cukup prospek? Hentikan carian serta-merta.', 'Enough prospects? Stop the search immediately.'),
+        ] %}
+        {% for icon, t_ms, t_en, b_ms, b_en in features %}
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5">
+            <i class="fa-solid {{ icon }} text-emerald-400 text-lg mb-3" aria-hidden="true"></i>
+            <h3 class="font-bold text-white text-sm mb-1.5" data-ms="{{ t_ms }}" data-en="{{ t_en }}">{{ t_en }}</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed" data-ms="{{ b_ms }}" data-en="{{ b_en }}">{{ b_en }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+{# ------------------------------------------------------------ untuk siapa #}
+<section class="border-y border-zinc-800 bg-zinc-950/60">
+    <div class="max-w-6xl mx-auto px-6 py-14 md:py-16">
+        <h2 class="text-2xl font-bold text-white mb-8" data-ms="Siapa Yang Guna Architech Scraper" data-en="Who Uses Architech Scraper">Who Uses Architech Scraper</h2>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% set personas = [
+                ('fa-bullhorn', 'Agen pemasaran', 'Marketing agencies', 'Perlu senarai prospek baru untuk setiap klien, setiap bulan.', 'Need fresh prospect lists for every client, every month.'),
+                ('fa-laptop-code', 'Freelancer & konsultan', 'Freelancers & consultants', 'Cari klien baru tanpa membazir masa menaip nombor.', 'Find new clients without wasting time typing numbers.'),
+                ('fa-store', 'Pemilik bisnes kecil', 'Small business owners', 'Cari pembekal, kedai atau rakan kongsi berdekatan.', 'Find nearby suppliers, shops, or partners.'),
+                ('fa-briefcase', 'Team jualan', 'Sales teams', 'Tambah senarai prospek harian tanpa kerja manual.', 'Add daily prospects without manual work.'),
+                ('fa-handshake', 'Agensi B2B', 'B2B agencies', 'Bina senarai prospek khusus mengikut industri dan kawasan.', 'Build niche prospect lists by industry and area.'),
+                ('fa-user-tie', 'Jurulatih & coach', 'Coaches & trainers', 'Cari syarikat untuk pitching program latihan.', 'Find companies to pitch training programmes.'),
+            ] %}
+            {% for icon, t_ms, t_en, b_ms, b_en in personas %}
+            <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5">
+                <i class="fa-solid {{ icon }} text-indigo-400 text-lg mb-3" aria-hidden="true"></i>
+                <h3 class="font-bold text-white text-sm mb-1.5" data-ms="{{ t_ms }}" data-en="{{ t_en }}">{{ t_en }}</h3>
+                <p class="text-xs text-zinc-400 leading-relaxed" data-ms="{{ b_ms }}" data-en="{{ b_en }}">{{ b_en }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+
+{# --------------------------------------------------------------- harga #}
+<section id="harga" class="max-w-6xl mx-auto px-6 py-14 md:py-16 scroll-mt-24">
+    <h2 class="text-2xl font-bold text-white mb-2 text-center" data-ms="Satu Pakej. Semua Ciri." data-en="One Plan. All Features.">One Plan. All Features.</h2>
+    <p class="text-zinc-400 text-center mb-10" data-ms="Tiada pakej berlapis. Tiada ciri tersembunyi. Cuba percuma 14 hari dahulu." data-en="No tiered plans. No hidden features. Try it free for 14 days first.">No tiered plans. No hidden features. Try it free for 14 days first.</p>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {% for pkg in packages %}
+        <div class="rounded-xl border {% if pkg.popular %}border-emerald-500/60 bg-emerald-950/20{% else %}border-zinc-800 bg-zinc-900/50{% endif %} p-6 flex flex-col relative">
+            {% if pkg.popular %}
+            <span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-emerald-500 px-3 py-1 text-[10px] font-bold text-zinc-900" data-ms="SATU-SATUNYA PAKEJ" data-en="THE ONLY PLAN">THE ONLY PLAN</span>
+            {% endif %}
+            <h3 class="font-bold text-white text-lg mb-1" data-ms="{{ pkg.name }}" data-en="{{ pkg.name_en }}">{{ pkg.name_en }}</h3>
+            <p class="text-xs text-zinc-500 mb-4 font-mono"
+               data-ms="{{ pkg.duration }} &middot; {{ pkg.pcs }} PC &middot; {% if pkg.searches %}{{ pkg.searches }} carian/hari{% else %}carian tanpa had{% endif %}"
+               data-en="{{ pkg.duration_en }} &middot; {{ pkg.pcs }} PC &middot; {% if pkg.searches %}{{ pkg.searches }} searches/day{% else %}unlimited searches{% endif %}">
+                {{ pkg.duration_en }} &middot; {{ pkg.pcs }} PC &middot; {% if pkg.searches %}{{ pkg.searches }} searches/day{% else %}unlimited searches{% endif %}
+            </p>
+            <div class="mb-5">
+                {% if pkg.free %}
+                <span class="text-3xl font-extrabold text-emerald-400" data-ms="PERCUMA" data-en="FREE">FREE</span>
+                {% elif pkg.price %}
+                <div class="flex items-baseline gap-1.5">
+                    <span class="text-3xl font-extrabold text-white">RM{{ pkg.price }}</span>
+                    <span class="text-xs text-zinc-500" data-ms="tahun pertama" data-en="first year">first year</span>
+                </div>
+                <p class="text-xs text-zinc-500 mt-1.5" data-ms="Kemudian RM{{ pkg.renewal }}/tahun untuk renew" data-en="Then RM{{ pkg.renewal }}/year to renew">Then RM{{ pkg.renewal }}/year to renew</p>
+                {% else %}
+                <span class="text-xl font-bold text-zinc-300" data-ms="Harga atas permintaan" data-en="Price on request">Price on request</span>
+                {% endif %}
+            </div>
+            <ul class="space-y-2 mb-6 flex-1">
+                {% for item in pkg.features %}
+                <li class="flex items-start gap-2 text-xs text-zinc-400">
+                    <i class="fa-solid fa-check text-emerald-400 mt-0.5 text-[10px]" aria-hidden="true"></i>
+                    <span data-ms="{{ item }}" data-en="{{ pkg.features_en[loop.index0] }}">{{ pkg.features_en[loop.index0] }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            <a href="#langgan" data-package="{{ pkg.key }}"
+               class="package-select block text-center rounded-lg {% if pkg.popular %}bg-emerald-500 hover:bg-emerald-400 text-zinc-900{% else %}border border-zinc-700 hover:border-emerald-500 text-zinc-200{% endif %} px-4 py-2.5 text-sm font-semibold transition">
+                <span data-ms="Langgan Sekarang" data-en="Subscribe Now">Subscribe Now</span>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    <p class="text-center text-xs text-zinc-500 mt-6" data-ms="Percubaan percuma 14 hari tanpa kad kredit. Tiada bayaran automatik — pembaharuan hanya apabila anda setuju." data-en="Free 14-day trial with no credit card. No automatic charges — renewal only when you agree.">
+        Percubaan percuma 14 hari tanpa kad kredit. Tiada bayaran automatik — pembaharuan hanya apabila anda setuju.
+    </p>
+</section>
+
+
+{# ------------------------------------------------------- borang langganan #}
+<section id="langgan" class="border-y border-zinc-800 bg-zinc-950/60 scroll-mt-24">
+    <div class="max-w-3xl mx-auto px-6 py-14 md:py-16">
+        <h2 class="text-2xl font-bold text-white mb-2 text-center" data-ms="Daftar Minat" data-en="Register Interest">Register Interest</h2>
+        <p class="text-zinc-400 mb-8 text-center" data-ms="Isi butiran — kami akan hubungi anda melalui WhatsApp untuk mengaktifkan lesen." data-en="Fill in your details — we will contact you on WhatsApp to activate your licence.">
+            Isi butiran — kami akan hubungi anda melalui WhatsApp untuk mengaktifkan lesen.
+        </p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="mb-6 space-y-2">
+            {% for category, message in messages %}
+            <p class="rounded-lg border {% if category == 'error' %}border-red-500/40 bg-red-500/10 text-red-300{% else %}border-emerald-500/40 bg-emerald-500/10 text-emerald-300{% endif %} px-4 py-2.5 text-sm">{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        <form method="post" action="{{ url_for('scraper_subscribe') }}" class="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+            <div class="grid sm:grid-cols-2 gap-4">
+                <label class="block">
+                    <span class="text-xs font-mono uppercase tracking-wider text-zinc-400" data-ms="Nama" data-en="Name">Name</span>
+                    <input type="text" name="name" required maxlength="100" placeholder="Ahmad bin Ali"
+                           class="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none">
+                </label>
+                <label class="block">
+                    <span class="text-xs font-mono uppercase tracking-wider text-zinc-400" data-ms="Telefon" data-en="Phone">Phone</span>
+                    <input type="tel" name="phone" required maxlength="40" placeholder="0123456789"
+                           class="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none">
+                </label>
+            </div>
+            <label class="block">
+                <span class="text-xs font-mono uppercase tracking-wider text-zinc-400" data-ms="E-mel (pilihan)" data-en="Email (optional)">Email (optional)</span>
+                <input type="email" name="email" maxlength="160" placeholder="ahmad@contoh.my"
+                       class="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none">
+            </label>
+            {# Satu pakej sahaja — tiada dropdown. Ringkasan harga dipaparkan. #}
+            <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-4 py-3">
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-sm font-semibold text-zinc-100" data-ms="Architech Scraper &mdash; 1 tahun" data-en="Architech Scraper &mdash; 1 year">Architech Scraper — 1 year</span>
+                    <span class="text-lg font-extrabold text-emerald-400">RM{{ packages[0].price }}</span>
+                </div>
+                <p class="text-[11px] text-zinc-500 mt-1" data-ms="Renew RM{{ packages[0].renewal }}/tahun. Percubaan 14 hari percuma disertakan." data-en="Renews at RM{{ packages[0].renewal }}/year. Free 14-day trial included.">
+                    Renews at RM{{ packages[0].renewal }}/year. Free 14-day trial included.
+                </p>
+            </div>
+            <input type="hidden" name="package" value="{{ packages[0].key }}">
+            <button type="submit"
+                    class="w-full rounded-lg bg-emerald-500 hover:bg-emerald-400 px-5 py-3 font-semibold text-zinc-900 transition inline-flex items-center justify-center gap-2">
+                <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                <span data-ms="Hantar melalui WhatsApp" data-en="Send via WhatsApp">Send via WhatsApp</span>
+            </button>
+            <p class="text-[11px] text-zinc-500 text-center" data-ms="Tiada bayaran berlaku di laman ini. Kami akan hubungi anda untuk pengesahan." data-en="No payment occurs on this page. We will contact you to confirm.">
+                Tiada bayaran berlaku di laman ini. Kami akan hubungi anda untuk pengesahan.
+            </p>
+        </form>
+    </div>
+</section>
+
+
+{# --------------------------------------------------------------- muat turun #}
+<section id="muat-turun" class="max-w-6xl mx-auto px-6 py-14 md:py-16 scroll-mt-24">
+    <h2 class="text-2xl font-bold text-white mb-3 text-center" data-ms="Muat Turun Architech Scraper" data-en="Download Architech Scraper">Download Architech Scraper</h2>
+    <p class="text-zinc-400 text-center mb-8" data-ms="Fail ZIP &middot; Windows 10/11 &middot; Percubaan 14 hari terbina dalam" data-en="ZIP file &middot; Windows 10/11 &middot; 14-day trial included">
+        Fail ZIP &middot; Windows 10/11 &middot; Percubaan 14 hari terbina dalam
+    </p>
+    <div class="max-w-xl mx-auto rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 text-center">
+        {% if download_url %}
+        <a href="{{ download_url }}" rel="noopener"
+           class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-8 py-3.5 font-semibold text-zinc-900 transition w-full sm:w-auto">
+            <i class="fa-solid fa-download" aria-hidden="true"></i>
+            <span data-ms="Muat Turun ZIP" data-en="Download ZIP">Download ZIP</span>
+        </a>
+        <p class="text-xs text-zinc-500 mt-4 font-mono">v{{ version }} &middot; {{ size_mb }} MB</p>
+        {% else %}
+        <span class="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950 px-8 py-3.5 font-semibold text-zinc-400">
+            <i class="fa-solid fa-clock" aria-hidden="true"></i>
+            <span data-ms="Muat turun segera" data-en="Download coming soon">Download coming soon</span>
+        </span>
+        {% endif %}
+
+        <div class="mt-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 text-left">
+            <p class="text-xs font-semibold text-amber-400 mb-2 inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                <span data-ms="Nota penting" data-en="Important note">Important note</span>
+            </p>
+            <ul class="text-[11px] text-zinc-400 space-y-1.5 leading-relaxed">
+                <li data-ms="1. Ekstrak ZIP dahulu - jangan jalankan .exe terus dari dalam ZIP." data-en="1. Extract the ZIP first - do not run the .exe inside the ZIP.">1. Extract the ZIP first.</li>
+                <li data-ms="2. Windows SmartScreen mungkin papar &quot;Unknown publisher&quot;. Klik More info, kemudian Run anyway. Ini bukan virus." data-en="2. Windows SmartScreen may show &quot;Unknown publisher&quot;. Click More info, then Run anyway. This is not a virus.">2. SmartScreen warning.</li>
+                <li data-ms="3. Pelayar Chromium dimuat turun oleh app sendiri - klik &quot;Pasang Pelayar&quot; sekali sahaja." data-en="3. The Chromium browser is downloaded by the app - click &quot;Install Browser&quot; once.">3. Install browser once.</li>
+                <li data-ms="4. Panduan penuh (PANDUAN-PENGGUNA.txt) disertakan dalam ZIP." data-en="4. Full guide (PANDUAN-PENGGUNA.txt) is included in the ZIP.">4. Guide included.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+
+{# ------------------------------------------------------------------- FAQ #}
+<section class="border-t border-zinc-800 bg-zinc-950/60">
+    <div class="max-w-3xl mx-auto px-6 py-14 md:py-16">
+        <h2 class="text-2xl font-bold text-white mb-8 text-center" data-ms="Soalan Lazim" data-en="Frequently Asked Questions">Frequently Asked Questions</h2>
+        <div class="space-y-3">
+            {% set faqs = [
+                ('Adakah ini sah digunakan?', 'Is this legal to use?', 'Ya. Ia membaca data yang Google Maps paparkan kepada umum — nama perniagaan dan nombor telefon yang perniagaan sendiri siarkan. Ia seperti membuka Google Maps dan menyalin nombor secara manual, cuma lebih pantas. Gunakan dengan bertanggungjawab.', 'Yes. It reads data Google Maps shows publicly — business names and phone numbers the businesses publish themselves. It is like opening Google Maps and copying numbers manually, only faster. Use it responsibly.'),
+                ('Berapa laju?', 'How fast is it?', 'Sekitar 10-25 saat setiap prospek kerana app membuka setiap perniagaan untuk membaca nombor telefonnya. 50 prospek mengambil masa 15-20 minit.', 'About 10-25 seconds per prospect because the app opens each business to read its phone number. 50 prospects takes 15-20 minutes.'),
+                ('Perlu tahu IT?', 'Do I need IT skills?', 'Tidak. Muat turun, ekstrak, buka .exe, klik Pasang Pelayar sekali, kemudian mula percubaan percuma atau masukkan kunci lesen. Tiada arahan terminal.', 'No. Download, extract, open the .exe, click Install Browser once, then start the free trial or enter your licence key. No terminal commands.'),
+                ('Berapa PC boleh guna?', 'How many PCs?', 'Ikut pakej — Percubaan &amp; Personal 1 PC, Business 3 PC, Agensi 10 PC.', 'Depends on plan — Trial and Personal 1 PC, Business 3 PCs, Agency 10 PCs.'),
+                ('Boleh pindah ke PC baru?', 'Can I move to a new PC?', 'Boleh. Hubungi kami untuk reset peranti, kemudian aktifkan semula pada PC baru.', 'Yes. Contact us to reset the device, then reactivate on the new PC.'),
+                ('Semua prospek ada nombor telefon?', 'Do all prospects have phone numbers?', 'Tidak semua. Nombor diambil terus dari halaman Google Maps perniagaan. Sesetengah perniagaan tidak menyiarkan nombor — hanya prospek dengan telefon disimpan ke CSV.', 'Not all. Numbers come directly from each business listing on Google Maps. Some businesses do not publish a number — only prospects with a phone number are saved to the CSV.'),
+                ('Windows Defender kata virus. Selamat?', 'Windows Defender flags it. Is it safe?', 'Itu false positive biasa untuk software kecil tanpa sijil Code Signing. Panduan dalam ZIP terangkan cara menambah pengecualian. Anda juga boleh imbas fail di VirusTotal.', 'That is a common false positive for small software without a Code Signing certificate. The guide in the ZIP explains how to add an exclusion. You can also scan the file on VirusTotal.'),
+                ('Boleh dapat resit untuk tuntutan syarikat?', 'Can I get a receipt for company claims?', 'Boleh. Hubungi kami melalui WhatsApp dengan butiran syarikat.', 'Yes. Contact us on WhatsApp with your company details.'),
+            ] %}
+            {% for q_ms, q_en, a_ms, a_en in faqs %}
+            <details class="group rounded-xl border border-zinc-800 bg-zinc-900/50">
+                <summary class="cursor-pointer list-none px-5 py-3.5 font-semibold text-sm text-zinc-200 flex items-center justify-between gap-3">
+                    <span data-ms="{{ q_ms }}" data-en="{{ q_en }}">{{ q_en }}</span>
+                    <i class="fa-solid fa-chevron-down text-xs text-zinc-500 group-open:rotate-180 transition" aria-hidden="true"></i>
+                </summary>
+                <p class="px-5 pb-4 text-xs text-zinc-400 leading-relaxed" data-ms="{{ a_ms }}" data-en="{{ a_en }}">{{ a_en }}</p>
+            </details>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<script>
+/* Klik butang harga menatal ke borang; pakej tunggal jadi tiada dropdown
+   yang perlu diisi, tetapi data-package dikekalkan supaya nilai pakej boleh
+   dihantar jika satu masa nanti lebih banyak pakej ditambah. */
+(function () {
+    var hidden = document.querySelector('input[name="package"]');
+    document.querySelectorAll('.package-select').forEach(function (link) {
+        link.addEventListener('click', function () {
+            var key = link.getAttribute('data-package');
+            if (key && hidden) { hidden.value = key; }
+        });
+    });
+})();
+</script>
+{% endblock %}
+
+</section>
