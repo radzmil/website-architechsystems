@@ -121,6 +121,7 @@ def create_order(conn, customer_name, customer_phone, customer_email,
              str(notes).strip()))
         row = cursor.fetchone()
         columns = [d[0] for d in cursor.description]
+        return dict(zip(columns, row))
 
 
 def _smtp_connection():
@@ -361,6 +362,7 @@ def mark_paid(conn, order_id, payment_method='', payment_reference=''):
             (str(payment_method).strip(), str(payment_reference).strip(),
              int(order_id)))
         cursor.fetchone()
+    return get_order(conn, order_id)
 
 
 def mark_delivered(conn, order_id, license_key):

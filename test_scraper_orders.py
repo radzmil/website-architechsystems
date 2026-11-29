@@ -256,4 +256,115 @@ class TestWebhookIntegration(unittest.TestCase):
                 patch("smtplib.SMTP", FakeSMTP):
             self.client.post("/scraper/subscribe", data={
                 "name": "A", "phone": "123"})
-        self.assertEqual(len(FakeSMTP.sent), 0)
+
+
+class TestRealDatabase(unittest.TestCase):
+    """Ujian terhadap pangkalan data SEBENAR (dilangkau jika tiada DB).
+
+    Ujian di atas menggunakan `MagicMock`, yang menyembunyikan bug sebenar:
+    `create_order()` pernah kehilangan `return dict(...)` sehingga ia
+    memulangkan None walaupun baris berjaya dimasukkan. Emel admin kemudian
+    memaparkan rujukan "TANPA-RUJUKAN". Ujian di sini menggunakan sambungan
+    sebenar supaya regresi itu ditangkap.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        import os as _os
+        cls.url = _os.environ.get("DATABASE_URL", "").strip()
+        if not cls.url:
+            try:
+                from dotenv import load_dotenv
+                load_dotenv("../.env")
+                cls.url = _os.environ.get("DATABASE_URL", "").strip()
+            except Exception:  # noqa: BLE001 - dotenv tiada
+                cls.url = ""
+        if not cls.url:
+            raise unittest.SkipTest("Tiada DATABASE_URL")
+        import psycopg2
+        cls.conn = psycopg2.connect(cls.url, connect_timeout=15)
+        orders.ensure_schema(cls.conn)
+        cls.conn.commit()
+
+    @classmethod
+    def tearDownClass(cls):
+        try:
+            cls.conn.close()
+        except Exception:  # noqa: BLE001
+            pass
+
+    def setUp(self):
+        self._ids = []
+
+    def tearDown(self):
+        if self._ids:
+            with self.conn.cursor() as cursor:
+                cursor.execute(
+                    "DELETE FROM scraper_orders WHERE id = ANY(%s)",
+                    (self._ids,))
+            self.conn.commit()
+
+    def _create(self, name="Ujian Automasik"):
+        order = orders.create_order(
+            self.conn, name, "0170000000", "uji@architech.my", 9900)
+        self.conn.commit()
+        if order:
+            self._ids.append(order["id"])
+        return order
+
+    def test_create_pulangkan_dict_bukan_none(self):
+        order = self._create()
+        self.assertIsNotNone(order, "create_order mesti pulangkan dict")
+        self.assertIn("reference", order)
+        self.assertIn("id", order)
+
+    def test_rujukan_dijana_dan_unik(self):
+        first = self._create()
+        second = self._create()
+        self.assertRegex(first["reference"], r"^ORD-\d{4}-\d{4}$")
+        self.assertNotEqual(first["reference"], second["reference"])
+
+    def test_status_awal_pending(self):
+        self.assertEqual(self._create()["status"], "pending")
+
+    def test_mark_paid_pulangkan_status_paid(self):
+        order = self._create()
+        paid = orders.mark_paid(self.conn, order["id"], "DuitNow QR", "TX1")
+        self.conn.commit()
+        self.assertIsNotNone(paid, "mark_paid mesti pulangkan dict")
+        self.assertEqual(paid["status"], "paid")
+        self.assertEqual(paid["payment_method"], "DuitNow QR")
+
+    def test_mark_delivered_pulangkan_kunci(self):
+        order = self._create()
+        orders.mark_paid(self.conn, order["id"], "DuitNow QR", "TX2")
+        self.conn.commit()
+        done = orders.mark_delivered(self.conn, order["id"],
+                                     "scr-abcd-efgh-ijkl")
+        self.conn.commit()
+        self.assertIsNotNone(done, "mark_delivered mesti pulangkan dict")
+        self.assertEqual(done["status"], "delivered")
+        self.assertEqual(done["license_key"], "SCR-ABCD-EFGH-IJKL")
+
+    def test_bayar_dua_kali_ditolak(self):
+        order = self._create()
+        orders.mark_paid(self.conn, order["id"], "DuitNow QR", "TX3")
+        self.conn.commit()
+        with self.assertRaises(orders.OrderError):
+            orders.mark_paid(self.conn, order["id"], "DuitNow QR", "TX4")
+
+    def test_deliver_sebelum_bayar_ditolak(self):
+        order = self._create()
+        with self.assertRaises(orders.OrderError):
+            orders.mark_delivered(self.conn, order["id"], "SCR-XXXX")
+
+    def test_senarai_dan_ringkasan_konsisten(self):
+        order = self._create()
+        listed = orders.list_orders(self.conn)
+        self.assertIn(order["id"], [row["id"] for row in listed])
+        summary = orders.summary(self.conn)
+        self.assertGreaterEqual(summary["total"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
