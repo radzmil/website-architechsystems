@@ -6,6 +6,7 @@ import smtplib
 import ssl
 from email.message import EmailMessage
 from email.utils import parseaddr
+from datetime import datetime
 from xml.etree.ElementTree import Element, SubElement, tostring
 from urllib.parse import urlsplit
 from urllib.parse import urlencode
@@ -16,6 +17,7 @@ from pathlib import Path
 
 from flask import Flask, render_template, request, flash, redirect, url_for, Response, jsonify, session, g
 import psycopg2
+import scraper_orders
 
 # Local development only: hosting environment variables take precedence.
 _local_env = Path(__file__).with_name('.env')
@@ -906,7 +908,71 @@ def scraper_subscribe():
     )
     target = (f"https://wa.me/{SCRAPER_WHATSAPP}?"
               f"{urlencode({'text': text})}")
+
+    # ---------------------------------------------------- simpan + emel
+    # Pesanan disimpan dalam pangkalan data DAN emel dihantar supaya admin
+    # tidak bergantung pada WhatsApp sahaja. Kegagalan (DB atau SMTP) tidak
+    # menghalang klien daripada diarahkan ke WhatsApp — pesanan masih sampai.
+    _record_scraper_order(name, phone, email)
     return redirect(target, code=303)
+
+
+def _scraper_amount_sen():
+    """Harga tahun pertama dalam sen untuk jadual pesanan.
+
+    Returns:
+        Integer sen (RM99 → 9900). Lalai 9900 jika nilai tidak sah.
+    """
+    try:
+        ringgit = float(SCRAPER_PRICES['first_year'] or '99')
+    except (TypeError, ValueError):
+        ringgit = 99.0
+    return int(round(ringgit * 100))
+
+
+def _record_scraper_order(name, phone, email):
+    """Simpan pesanan dan hantar emel notifikasi; senyap jika gagal.
+
+    Args:
+        name: Nama klien.
+        phone: Nombor telefon klien.
+        email: E-mel klien (boleh kosong — emel klien dilangkau).
+    """
+    order = None
+    database_url = os.environ.get('DATABASE_URL', '').strip()
+    if database_url:
+        try:
+            with psycopg2.connect(database_url, connect_timeout=8) as conn:
+                with conn.cursor():
+                    scraper_orders.ensure_schema(conn)
+                order = scraper_orders.create_order(
+                    conn, name, phone, email,
+                    amount_sen=_scraper_amount_sen(),
+                    plan='standard', order_type='new')
+                conn.commit()
+        except (psycopg2.Error, scraper_orders.OrderError):
+            app.logger.exception('Pesanan Scraper gagal disimpan')
+            order = None
+
+    # Emel tetap dihantar walaupun DB gagal, supaya pesanan tidak hilang.
+    fallback = {
+        'reference': 'TANPA-RUJUKAN',
+        'customer_name': name,
+        'customer_phone': phone,
+        'customer_email': email,
+        'plan': 'standard',
+        'amount_sen': _scraper_amount_sen(),
+        'order_type': 'new',
+        'created_at': datetime.now().strftime('%d/%m/%Y %H:%M'),
+    }
+    try:
+        scraper_orders.send_order_emails(
+            order or fallback, download_url=SCRAPER_DOWNLOAD_URL,
+            whatsapp=SCRAPER_WHATSAPP)
+    except (OSError, smtplib.SMTPException, RuntimeError,
+            scraper_orders.OrderError):
+        # Klien masih diarahkan ke WhatsApp; admin nampak pesanan di sana.
+        app.logger.exception('Emel pesanan Scraper gagal dihantar')
 
 
 @app.get('/marketplace/images/<int:product_id>')
