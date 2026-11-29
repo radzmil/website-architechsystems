@@ -1,4 +1,4 @@
-import logging
+﻿import logging
 import json
 import os
 import re
@@ -131,6 +131,34 @@ ARRESTRUCT_PRICES = {
 # Jika kosong ATAU tidak sah, seksyen video tidak dipaparkan — halaman tetap
 # berfungsi seperti biasa.
 ARRESTRUCT_DEMO_VIDEO_URL = _clean_url(os.environ.get('ARRESTRUCT_DEMO_VIDEO_URL'))
+
+# ------------------------------------------------------------------- SCRAPER
+# Produk desktop kedua. Laman jualan di /scraper.
+#
+# SCRAPER_DOWNLOAD_URL menunjuk ke ZIP (GitHub Releases disyorkan). Build
+# foldered diperlukan kerana pemasangan Chromium memerlukan driver Playwright
+# yang dibundel — ZIP menyimpan struktur folder itu.
+SCRAPER_DOWNLOAD_URL = os.environ.get('SCRAPER_DOWNLOAD_URL', '').strip()
+
+# Nombor WhatsApp untuk pesanan lesen Scraper (lalai sama dengan syarikat).
+SCRAPER_WHATSAPP = os.environ.get(
+    'SCRAPER_WHATSAPP', '60183172114').strip()
+
+# Versi yang dipaparkan. Kemas kini apabila ZIP baharu dimuat naik.
+SCRAPER_VERSION = os.environ.get('SCRAPER_VERSION', '1.0.0').strip()
+
+# Saiz ZIP untuk paparan (bukan dikira automatik).
+SCRAPER_SIZE_MB = os.environ.get('SCRAPER_SIZE_MB', '78').strip()
+
+# Harga pakej (RM). Kosong = papar "Hubungi".
+# Satu pakej sahaja: RM99 tahun pertama, RM149 renew. Percubaan 14 hari percuma.
+SCRAPER_PRICES = {
+    'first_year': os.environ.get('SCRAPER_PRICE_FIRST_YEAR', '99').strip(),
+    'renewal': os.environ.get('SCRAPER_PRICE_RENEWAL', '149').strip(),
+}
+
+# Video demo pada halaman Scraper (seksyen #demo). Kosong = tiada video.
+SCRAPER_DEMO_VIDEO_URL = _clean_url(os.environ.get('SCRAPER_DEMO_VIDEO_URL'))
 
 # Format fail video yang boleh dimainkan terus oleh pelayar (tanpa embed).
 _VIDEO_FILE_EXTENSIONS = {
@@ -460,6 +488,178 @@ def marketplace():
     return response
 
 
+@app.get('/marketplace/beli/<int:product_id>')
+def marketplace_buy(product_id):
+    """Rekod pesanan marketplace dan halakan pembeli ke WhatsApp bot.
+
+    Aliran: butang Beli -> rekod `marketplace_orders` (status pending) ->
+    WhatsApp bot dengan kod rujukan. Pautan muat turun TIDAK dihantar di sini;
+    ia hanya dihantar melalui e-mel selepas admin mengesahkan bayaran.
+
+    Args:
+        product_id: ID produk dalam `marketplace_products`.
+    """
+    import hashlib
+
+    database_url = _marketplace_db_url()
+    if not database_url:
+        app.logger.error('Tiada pangkalan data marketplace yang boleh disambung')
+        return redirect(url_for('marketplace'))
+    client_id = (os.environ.get('CLIENT_ID', '')
+                 .replace('\ufeff', '').replace('\u200b', '')
+                 .strip().strip('"').strip("'"))
+    if not client_id.isdigit():
+        app.logger.error('CLIENT_ID tidak sah untuk pesanan marketplace')
+        return redirect(url_for('marketplace'))
+    try:
+        with psycopg2.connect(database_url, connect_timeout=8) as conn:
+            with conn.cursor() as cursor:
+                cursor.execute('''SELECT id, name, price_sen FROM marketplace_products
+                    WHERE id = %s AND active = TRUE''', (product_id,))
+                product = cursor.fetchone()
+                if not product:
+                    return redirect(url_for('marketplace'))
+                cursor.execute('''CREATE TABLE IF NOT EXISTS marketplace_orders (
+                    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                    client_id INTEGER NOT NULL,
+                    reference TEXT NOT NULL,
+                    product_id BIGINT NOT NULL,
+                    product_name TEXT NOT NULL,
+                    price_sen INTEGER NOT NULL CHECK (price_sen > 0),
+                    buyer_name TEXT NOT NULL DEFAULT '',
+                    buyer_email TEXT NOT NULL DEFAULT '',
+                    buyer_phone TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'pending',
+                    delivered_at TIMESTAMPTZ,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())''')
+                # Pangkalan data sedia ada mungkin dicipta tanpa DEFAULT pada
+                # buyer_email — selaraskan supaya pesanan boleh dicipta sebelum
+                # e-mel diketahui (bot mengisi kemudian dalam chat).
+                cursor.execute("ALTER TABLE marketplace_orders "
+                               "ALTER COLUMN buyer_email SET DEFAULT ''")
+                reference = f"MP-{product[0]}-{hashlib.sha256(os.urandom(16)).hexdigest()[:6].upper()}"
+                cursor.execute('''INSERT INTO marketplace_orders
+                    (client_id, reference, product_id, product_name, price_sen,
+                     buyer_email)
+                    VALUES (%s, %s, %s, %s, %s, '')''',
+                               (int(client_id), reference, product[0], product[1], product[2]))
+                # Pembeli melengkapkan e-mel mereka dalam chat bot.
+                message = (
+                    f"[dari website] Saya nak beli marketplace {reference}\n"
+                    f"Produk: {product[1]}\n"
+                    f"Harga: RM{product[2] / 100:.2f}")
+        whatsapp = os.environ.get('MARKETPLACE_WHATSAPP', '60183172114')
+        return redirect(f"https://wa.me/{whatsapp}?{urlencode({'text': message})}")
+    except psycopg2.Error:
+        app.logger.exception('Gagal mencipta pesanan marketplace')
+        return redirect(url_for('marketplace'))
+
+
+@app.get('/muat-turun/<token>')
+def download_product(token):
+    """Sahkan token muat turun dan halakan pembeli ke fail Drive.
+
+    Token dijana bot selepas bayaran disahkan, unik per pesanan dan tamat
+    tempoh (lalai 72 jam). Pautan Drive mentah tidak pernah dipaparkan di
+    halaman awam — hanya melalui token ini.
+
+    Args:
+        token: Token daripada e-mel pembeli.
+    """
+    import re
+    from datetime import datetime, timezone
+
+    database_url = _marketplace_db_url()
+    if not database_url or not re.fullmatch(r'[A-Za-z0-9_-]{16,64}', token or ''):
+        return render_template('download_error.html',
+                               message='Pautan tidak sah atau tidak lengkap.'), 404
+    # Buang BOM/ruang/petik yang mungkin terlekat semasa nilai env disalin.
+    database_url = database_url.replace('\ufeff', '').strip().strip('"').strip("'")
+    try:
+        with psycopg2.connect(database_url, connect_timeout=8,
+                              sslmode='prefer') as conn:
+            with conn.cursor() as cursor:
+                cursor.execute('''SELECT reference, product_id, buyer_email, expires_at,
+                        used_at, files FROM marketplace_downloads WHERE token = %s''', (token,))
+                row = cursor.fetchone()
+                if not row:
+                    return render_template('download_error.html',
+                                           message='Pautan tidak sah atau sudah dipadam.'), 404
+                if row[3] < datetime.now(timezone.utc):
+                    return render_template(
+                        'download_error.html',
+                        message='Pautan ini telah tamat tempoh. Hubungi sales@architechsystems.my '
+                                'dengan kod rujukan pesanan anda untuk pautan baharu.'), 410
+                cursor.execute('UPDATE marketplace_downloads SET used_at = NOW() '
+                               'WHERE token = %s', (token,))
+                cursor.execute('SELECT name, delivery_url FROM marketplace_products '
+                               'WHERE id = %s', (row[1],))
+                product = cursor.fetchone()
+        if not product:
+            return render_template('download_error.html',
+                                   message='Produk tidak lagi tersedia.'), 404
+
+        # Produk berpecah: senarai bahagian disimpan semasa token dijana.
+        parts = row[5] or []
+        if isinstance(parts, str):
+            import json as _json
+            try:
+                parts = _json.loads(parts)
+            except ValueError:
+                parts = []
+        for item in parts:
+            try:
+                item['mb'] = round(int(item.get('size') or 0) / 1024 / 1024)
+            except (TypeError, ValueError):
+                item['mb'] = 0
+
+        match = re.search(r'drive\.google\.com/(?:file/d/|open\?id=)([A-Za-z0-9_-]{20,64})',
+                          product[1] or '')
+        folder = re.search(r'drive\.google\.com/drive/(?:u/\d+/)?folders/([A-Za-z0-9_-]{20,64})',
+                           product[1] or '')
+        if folder:
+            drive_url = f'https://drive.google.com/drive/folders/{folder.group(1)}'
+        elif match:
+            drive_url = f'https://drive.google.com/file/d/{match.group(1)}/view'
+        else:
+            app.logger.error('delivery_url tidak sah untuk produk %s', row[1])
+            return render_template('download_error.html',
+                                   message='Pautan produk tidak sah. Hubungi sales@architechsystems.my.'), 500
+        return render_template('download_ready.html', product_name=product[0],
+                               reference=row[0], drive_url=drive_url, parts=parts)
+    except psycopg2.Error:
+        app.logger.exception('Semakan token muat turun gagal')
+        return render_template('download_error.html',
+                               message='Sistem tidak dapat disemak. Sila cuba lagi.'), 503
+
+
+def _marketplace_db_url():
+    """Pilih URL pangkalan data marketplace yang benar-benar boleh disambung.
+
+    `DATABASE_URL_MARKETPLACE` diutamakan (jika diset dan sihat), kemudian
+    `DATABASE_URL`. Jika kedua-duanya ada tetapi yang pertama rosak, fungsi
+    ini memilih yang berjaya disambung supaya pesanan tidak hilang senyap.
+
+    Returns:
+        URL yang sah, atau string kosong.
+    """
+    candidates = [os.environ.get('DATABASE_URL_MARKETPLACE'),
+                  os.environ.get('DATABASE_URL')]
+    for url in candidates:
+        clean = (url or '').replace('\ufeff', '').strip().strip('"').strip("'")
+        if not clean:
+            continue
+        try:
+            with psycopg2.connect(clean, connect_timeout=6, sslmode='prefer') as conn:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT to_regclass('public.marketplace_products')")
+                    if cur.fetchone()[0]:
+                        return clean
+        except psycopg2.Error:
+            app.logger.warning('Marketplace DB calon gagal disambung; cuba seterusnya')
+    return ''
+
+
 @app.get('/arrestruct')
 def arrestruct():
     """Laman jualan Arrestruct — ciri, harga, muat turun, langganan.
@@ -604,6 +804,108 @@ def arrestruct_subscribe():
         f"Telefon: {phone}"
     )
     target = f"https://wa.me/{ARRESTRUCT_WHATSAPP}?{urlencode({'text': text})}"
+    return redirect(target, code=303)
+
+
+@app.get('/scraper')
+def scraper():
+    """Laman jualan Architech Scraper — ciri, harga, muat turun, langganan.
+
+    Struktur sama seperti `/arrestruct` supaya kedua-dua produk desktop
+    Architech Sistem kelihatan sekeluarga.
+
+    Satu pakej sahaja (RM99 tahun pertama, RM149 renew) supaya keputusan
+    beli mudah. Percubaan 14 hari disertakan dalam app, bukan pakej berasingan.
+    """
+    packages = [
+        {
+            'key': 'standard',
+            'name': 'Architech Scraper',
+            'name_en': 'Architech Scraper',
+            'duration': '1 tahun',
+            'duration_en': '1 year',
+            'pcs': 1,
+            'searches': 0,
+            'price': SCRAPER_PRICES['first_year'] or '99',
+            'renewal': SCRAPER_PRICES['renewal'] or '149',
+            'free': False,
+            'popular': True,
+            'features': [
+                'Carian Google Maps tanpa had kata kunci',
+                'Carian tanpa had harian',
+                '1 PC (boleh dipindah dengan reset)',
+                'Eksport CSV penuh',
+                'Percubaan percuma 14 hari disertakan',
+                'Sokongan WhatsApp',
+            ],
+            'features_en': [
+                'Unlimited Google Maps keyword searches',
+                'Unlimited daily searches',
+                '1 PC (transferable via reset)',
+                'Full CSV export',
+                'Free 14-day trial included',
+                'WhatsApp support',
+            ],
+        },
+    ]
+    response = Response(render_template(
+        'scraper.html',
+        packages=packages,
+        download_url=SCRAPER_DOWNLOAD_URL,
+        whatsapp=SCRAPER_WHATSAPP,
+        version=SCRAPER_VERSION,
+        size_mb=SCRAPER_SIZE_MB,
+        demo_video=resolve_demo_video(SCRAPER_DEMO_VIDEO_URL),
+    ))
+    response.headers['Cache-Control'] = 'no-store'
+    return response
+
+
+@app.post('/scraper/subscribe')
+def scraper_subscribe():
+    """Terima permintaan langganan Scraper dan hantar mesej WhatsApp sedia tulis.
+
+    Tiada gerbang pembayaran: pelanggan bayar melalui kaedah yang admin
+    tetapkan (pindahan bank / DuitNow), kemudian admin menjana kunci lesen di
+    Admin-Panel Workspace 07 dan menghantar kepada pelanggan.
+    """
+    name = request.form.get('name', '').strip()[:100]
+    email = request.form.get('email', '').strip()[:160]
+    phone = request.form.get('phone', '').strip()[:40]
+    # Satu pakej sahaja — medan `package` dikekalkan untuk keserasian borang
+    # lama dan bot WhatsApp, tetapi nilainya sentiasa 'standard'.
+    package = 'standard'
+
+    english = session.get('lang') == 'en'
+    errors = []
+    if len(name) < 2:
+        errors.append('Name is required.' if english else 'Nama diperlukan.')
+    # Semakan e-mel ringkas: cukup untuk menolak input sampah, bukan RFC penuh.
+    if email and ('@' not in email or email.startswith('@')
+                  or email.endswith('@')):
+        errors.append('Invalid email.' if english else 'E-mel tidak sah.')
+    if len(phone.replace(' ', '').replace('-', '')) < 9:
+        errors.append('Phone number is required.' if english
+                      else 'Nombor telefon diperlukan.')
+
+    if errors:
+        for message in errors:
+            flash(message, 'error')
+        return redirect(url_for('scraper') + '#harga')
+
+    # Penanda `[dari website]` dan frasa produk yang tepat membolehkan bot
+    # WhatsApp mencipta pesanan + kod rujukan secara automatik.
+    price = SCRAPER_PRICES['first_year'] or '99'
+    text = (
+        f"[dari website] Saya nak beli architech scraper{chr(10)}"
+        f"Pakej: Langganan 1 tahun - RM{price} (renew RM"
+        f"{SCRAPER_PRICES['renewal'] or '149'}){chr(10)}"
+        f"Nama: {name}{chr(10)}"
+        f"E-mel: {email or '-'}{chr(10)}"
+        f"Telefon: {phone}"
+    )
+    target = (f"https://wa.me/{SCRAPER_WHATSAPP}?"
+              f"{urlencode({'text': text})}")
     return redirect(target, code=303)
 
 

@@ -4,7 +4,7 @@
     <header class="border-b border-zinc-800 pb-10 mb-10">
         <p class="text-indigo-400 text-xs font-mono uppercase tracking-widest mb-3">Architech Systems // Digital Marketplace</p>
         <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4" data-ms="Produk Digital" data-en="Digital Products">Digital Products</h1>
-        <p class="text-zinc-400 max-w-2xl leading-relaxed" data-ms="Terokai koleksi produk digital kami. Pembelian dalam talian dan penghantaran automatik belum tersedia." data-en="Explore our digital product collection. Online checkout and automatic delivery are not available yet.">Explore our digital product collection. Online checkout and automatic delivery are not available yet.</p>
+        <p class="text-zinc-400 max-w-2xl leading-relaxed" data-ms="Terokai koleksi produk digital kami. Bayar melalui DuitNow QR melalui WhatsApp — pautan muat turun dihantar ke e-mel anda selepas bayaran disahkan." data-en="Explore our digital product collection. Pay via DuitNow QR through WhatsApp — your download link is emailed after payment is verified.">Explore our digital product collection. Pay via DuitNow QR through WhatsApp — your download link is emailed after payment is verified.</p>
     </header>
     {% if catalog_unavailable %}
     <p role="status" class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-6 text-amber-200" data-ms="Katalog belum tersedia. Sila cuba lagi kemudian." data-en="The catalog is unavailable. Please try again later.">The catalog is unavailable. Please try again later.</p>
@@ -37,7 +37,13 @@
                         <span class="block text-xs text-zinc-500 mb-1" data-ms="Harga" data-en="Price">Price</span>
                         <span class="text-2xl text-indigo-300 font-bold">RM{{ product.price }}</span>
                     </div>
-                    <span class="rounded-lg border border-zinc-700 bg-zinc-800/50 px-3 py-2 text-xs text-zinc-400" data-ms="Pembelian akan datang" data-en="Checkout coming soon">Checkout coming soon</span>
+                    <a href="{{ url_for('marketplace_buy', product_id=product.id) }}"
+                       class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 px-4 py-2.5 text-xs font-bold text-black transition"
+                       data-ms="Beli &amp; Bayar ↗" data-en="Buy &amp; Pay ↗"
+                       aria-label="Beli {{ product.name }} melalui WhatsApp">
+                        <i class="fa-brands fa-whatsapp text-sm" aria-hidden="true"></i>
+                        <span data-ms="Beli &amp; Bayar" data-en="Buy &amp; Pay">Beli &amp; Bayar</span>
+                    </a>
                 </div>
             </div>
         </article>

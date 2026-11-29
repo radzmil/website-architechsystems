@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="max-w-3xl mx-auto px-6 py-16 md:py-24 min-h-[60vh]">
+    <div class="glass-panel rounded-3xl border border-emerald-500/40 bg-gradient-to-b from-emerald-950/20 to-zinc-950/60 p-8 md:p-10">
+        <div class="flex items-center gap-3 mb-6">
+            <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 text-xl">
+                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+            </span>
+            <div>
+                <p class="text-[11px] font-mono uppercase tracking-widest text-emerald-400">Pautan sah</p>
+                <h1 class="text-2xl md:text-3xl font-extrabold text-white">Produk anda sedia</h1>
+            </div>
+        </div>
+
+        <dl class="space-y-2 text-sm mb-8">
+            <div class="flex justify-between gap-4 border-b border-zinc-800/80 py-2">
+                <dt class="text-zinc-400">Produk</dt>
+                <dd class="text-white font-semibold text-right break-words">{{ product_name }}</dd>
+            </div>
+            <div class="flex justify-between gap-4 {% if not parts %}py-2{% else %}border-b border-zinc-800/80 py-2{% endif %}">
+                <dt class="text-zinc-400">Rujukan pesanan</dt>
+                <dd class="font-mono text-emerald-300">{{ reference }}</dd>
+            </div>
+            {% if parts %}
+            <div class="flex justify-between gap-4 py-2">
+                <dt class="text-zinc-400">Bilangan bahagian</dt>
+                <dd class="text-white font-semibold">{{ parts|length }} fail</dd>
+            </div>
+            {% endif %}
+        </dl>
+
+        {% if parts %}
+        <div class="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+            <p class="text-xs text-amber-200 leading-relaxed">
+                <strong>Produk ini dipecahkan kepada {{ parts|length }} bahagian.</strong>
+                Muat turun <strong>SEMUA</strong> bahagian ke folder yang sama,
+                kemudian ekstrak dengan <a href="https://www.7-zip.org/" target="_blank" rel="noopener noreferrer" class="underline">7-Zip</a>
+                (percuma). 7-Zip akan gabungkan semuanya automatik.
+            </p>
+        </div>
+
+        <div class="mb-6 max-h-72 overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950/50">
+            <table class="w-full text-xs">
+                <thead class="sticky top-0 bg-zinc-900">
+                    <tr>
+                        <th class="text-left px-4 py-2 text-zinc-400 font-mono uppercase tracking-wider text-[10px]">Fail</th>
+                        <th class="text-right px-4 py-2 text-zinc-400 font-mono uppercase tracking-wider text-[10px]">Saiz</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for part in parts %}
+                    <tr class="border-t border-zinc-800/60">
+                        <td class="px-4 py-2 font-mono text-zinc-300 break-all">{{ part.name }}</td>
+                        <td class="px-4 py-2 text-right text-zinc-500 whitespace-nowrap">{{ part.mb }} MB</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        <a href="{{ drive_url }}" target="_blank" rel="noopener noreferrer"
+           class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-5 py-4 text-sm font-bold text-black transition">
+            <i class="fa-solid fa-download" aria-hidden="true"></i>
+            Muat turun sekarang
+        </a>
+
+        <p class="mt-6 text-xs text-zinc-400 leading-relaxed">
+            Pautan ini hanya untuk pesanan <strong>{{ reference }}</strong> dan akan
+            tamat tempoh. Jika pautan tidak berfungsi, hubungi
+            <a href="mailto:sales@architechsystems.my" class="text-emerald-400 hover:underline">sales@architechsystems.my</a>
+            dengan kod rujukan di atas.
+        </p>
+
+        <p class="mt-4 text-xs text-amber-300/80">
+            Fail dibuka melalui Google Drive. Jika anda melihat mesej
+            "Request access", sila hubungi kami — jangan minta akses terus.
+        </p>
+    </div>
+</section>
+{% endblock %}
