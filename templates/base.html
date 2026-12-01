@@ -141,12 +141,16 @@
                     <span class="text-zinc-600">|</span>
                     <span id="lang-en" class="text-white font-bold">EN</span>
                 </button>
-                <a href="https://serverai.architechsystems.my/" target="_blank" rel="noopener noreferrer"
+                {# API AI ialah perkhidmatan luar (subdomain berasingan) — buka
+                   dalam tab baharu. Arrestruct dan Scraper ialah halaman
+                   laman ini, jadi ia kekal dalam tab yang sama supaya butang
+                   "kembali" pelayar berfungsi seperti dijangka. #}
+                <a href="{{ ai_gateway_url }}" target="_blank" rel="noopener noreferrer"
                    class="nav-cta hidden md:inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-black hover:from-emerald-400 hover:to-teal-400">
                     <i class="fa-solid fa-bolt w-3.5 text-center" aria-hidden="true"></i>
                     <span data-ms="API AI" data-en="API AI">API AI</span>
                 </a>
-                <a href="https://www.architechsystems.my/arrestruct"
+                <a href="{{ url_for('arrestruct') }}"
                    class="nav-cta hidden sm:inline-flex items-center justify-center gap-2 bg-zinc-100 text-zinc-900 hover:bg-white">
                     <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
