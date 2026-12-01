@@ -657,11 +657,33 @@ def download_product(token):
         elif match:
             drive_url = f'https://drive.google.com/file/d/{match.group(1)}/view'
         else:
-            app.logger.error('delivery_url tidak sah untuk produk %s', row[1])
-            return render_template('download_error.html',
-                                   message='Pautan produk tidak sah. Hubungi sales@architechsystems.my.'), 500
+            # Bukan pautan Drive — mesti URL http(s) biasa (contoh: blob Vercel,
+            # Railway, atau CDN). Menyokong kedua-duanya supaya produk lama
+            # tidak pecah semasa penghijrahan.
+            candidate = (product[1] or '').strip()
+            if not re.match(r'^https?://', candidate):
+                app.logger.error('delivery_url tidak sah untuk produk %s', row[1])
+                return render_template('download_error.html',
+                                       message='Pautan produk tidak sah. Hubungi sales@architechsystems.my.'), 500
+            drive_url = candidate
+
+        # Mesej sokongan sedia tulis. SENGAJA bermula "BANTUAN PESANAN" dan
+        # membawa kod rujukan: bot WhatsApp menjawab pertanyaan jualan biasa
+        # dengan senarai harga, jadi pelanggan yang SUDAH BAYAR akan menerima
+        # jawapan harga jika mesej berbunyi seperti pertanyaan biasa.
+        # Awalan ini membolehkan bot mengesan kes selepas bayar dan
+        # mengeskalakannya kepada admin.
+        support_message = (
+            f"BANTUAN PESANAN {row[0]}\n\n"
+            f"Saya sudah bayar untuk {product[0]}.\n"
+            f"Masalah: "
+        )
         return render_template('download_ready.html', product_name=product[0],
-                               reference=row[0], drive_url=drive_url, parts=parts)
+                               reference=row[0], download_url=drive_url,
+                               parts=parts, buyer_email=row[2] or '',
+                               support_whatsapp=SCRAPER_WHATSAPP,
+                               support_message=support_message,
+                               support_email=SUPPORT_EMAIL)
     except psycopg2.Error:
         app.logger.exception('Semakan token muat turun gagal')
         return render_template('download_error.html',

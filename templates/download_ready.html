@@ -1,30 +1,46 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="max-w-3xl mx-auto px-6 py-16 md:py-24 min-h-[60vh]">
+
+    {#- Halaman pertama pelanggan nampak selepas bayar. Ia mesti menjawab tiga
+        soalan serta-merta: (1) bayaran saya diterima? (2) apa saya buat
+        sekarang? (3) bila saya dapat kunci lesen? Versi lama menunjuk ke
+        Google Drive dan menyebut "Request access" — pembunuh kepercayaan
+        untuk produk berbayar. -#}
+
     <div class="glass-panel rounded-3xl border border-emerald-500/40 bg-gradient-to-b from-emerald-950/20 to-zinc-950/60 p-8 md:p-10">
-        <div class="flex items-center gap-3 mb-6">
-            <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 text-xl">
+        <div class="flex items-start gap-4 mb-8">
+            <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 text-xl shrink-0">
                 <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
             </span>
-            <div>
-                <p class="text-[11px] font-mono uppercase tracking-widest text-emerald-400">Pautan sah</p>
-                <h1 class="text-2xl md:text-3xl font-extrabold text-white">Produk anda sedia</h1>
+            <div class="min-w-0">
+                <p class="text-[11px] font-mono uppercase tracking-widest text-emerald-400 mb-1"
+                   data-ms="Pesanan diterima" data-en="Order received">Order received</p>
+                <h1 class="text-2xl md:text-3xl font-extrabold text-white leading-tight"
+                    data-ms="Terima kasih. Produk anda sedia untuk dimuat turun."
+                    data-en="Thank you. Your product is ready to download.">Thank you. Your product is ready to download.</h1>
             </div>
         </div>
 
         <dl class="space-y-2 text-sm mb-8">
             <div class="flex justify-between gap-4 border-b border-zinc-800/80 py-2">
-                <dt class="text-zinc-400">Produk</dt>
+                <dt class="text-zinc-400" data-ms="Produk" data-en="Product">Product</dt>
                 <dd class="text-white font-semibold text-right break-words">{{ product_name }}</dd>
             </div>
-            <div class="flex justify-between gap-4 {% if not parts %}py-2{% else %}border-b border-zinc-800/80 py-2{% endif %}">
-                <dt class="text-zinc-400">Rujukan pesanan</dt>
+            <div class="flex justify-between gap-4 border-b border-zinc-800/80 py-2">
+                <dt class="text-zinc-400" data-ms="Rujukan pesanan" data-en="Order reference">Order reference</dt>
                 <dd class="font-mono text-emerald-300">{{ reference }}</dd>
             </div>
+            {% if buyer_email %}
+            <div class="flex justify-between gap-4 {% if not parts %}border-b border-zinc-800/80{% endif %} py-2">
+                <dt class="text-zinc-400" data-ms="Dihantar ke" data-en="Sent to">Sent to</dt>
+                <dd class="text-white text-right break-all">{{ buyer_email }}</dd>
+            </div>
+            {% endif %}
             {% if parts %}
             <div class="flex justify-between gap-4 py-2">
-                <dt class="text-zinc-400">Bilangan bahagian</dt>
-                <dd class="text-white font-semibold">{{ parts|length }} fail</dd>
+                <dt class="text-zinc-400" data-ms="Bilangan bahagian" data-en="Number of parts">Number of parts</dt>
+                <dd class="text-white font-semibold">{{ parts|length }}</dd>
             </div>
             {% endif %}
         </dl>
@@ -59,22 +75,96 @@
         </div>
         {% endif %}
 
-        <a href="{{ drive_url }}" target="_blank" rel="noopener noreferrer"
+        <a href="{{ download_url }}" target="_blank" rel="noopener noreferrer"
            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-5 py-4 text-sm font-bold text-black transition">
             <i class="fa-solid fa-download" aria-hidden="true"></i>
-            Muat turun sekarang
+            <span data-ms="Muat turun sekarang" data-en="Download now">Download now</span>
         </a>
 
-        <p class="mt-6 text-xs text-zinc-400 leading-relaxed">
-            Pautan ini hanya untuk pesanan <strong>{{ reference }}</strong> dan akan
-            tamat tempoh. Jika pautan tidak berfungsi, hubungi
-            <a href="mailto:sales@architechsystems.my" class="text-emerald-400 hover:underline">sales@architechsystems.my</a>
-            dengan kod rujukan di atas.
+        <p class="mt-4 text-xs text-zinc-400 leading-relaxed"
+           data-ms="Pautan ini dikeluarkan oleh Architech Systems. Jika pelayar memaparkan mesej akses, gunakan butang di atas sekali lagi — jangan minta akses terus."
+           data-en="This link is issued by Architech Systems. If your browser shows an access message, use the button above again — do not request access.">
+            This link is issued by Architech Systems. If your browser shows an
+            access message, use the button above again — do not request access.
         </p>
 
-        <p class="mt-4 text-xs text-amber-300/80">
-            Fail dibuka melalui Google Drive. Jika anda melihat mesej
-            "Request access", sila hubungi kami — jangan minta akses terus.
+        {#- ================================================ TIMELINE
+            Pelanggan berbayar perlu tahu BILA mereka boleh mula guna.
+            Tanpa ini mereka menghantar WhatsApp dalam 10 minit bertanya
+            "mana kunci saya?". -#}
+        <div class="mt-8 rounded-xl border border-zinc-800 bg-zinc-950/40 p-5">
+            <p class="text-[11px] font-mono uppercase tracking-widest text-indigo-400 mb-4"
+               data-ms="Apa berlaku seterusnya" data-en="What happens next">What happens next</p>
+            <ol class="space-y-4 text-sm">
+                <li class="flex gap-3">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold shrink-0">1</span>
+                    <div class="min-w-0">
+                        <p class="text-white font-semibold" data-ms="Muat turun &amp; ekstrak (sekarang)" data-en="Download &amp; extract (now)">Download &amp; extract (now)</p>
+                        <p class="text-zinc-400 text-xs leading-relaxed" data-ms="Ekstrak ZIP ke folder biasa. Chromium sudah disertakan — tiada muat turun tambahan." data-en="Extract the ZIP to a normal folder. Chromium is included — no extra download.">Extract the ZIP to a normal folder. Chromium is included — no extra download.</p>
+                    </div>
+                </li>
+                <li class="flex gap-3">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold shrink-0">2</span>
+                    <div class="min-w-0">
+                        <p class="text-white font-semibold" data-ms="Bayaran disahkan (dalam 2 jam)" data-en="Payment verified (within 2 hours)">Payment verified (within 2 hours)</p>
+                        <p class="text-zinc-400 text-xs leading-relaxed" data-ms="Kami semak penyata bank dan hantar kunci lesen anda melalui WhatsApp &amp; e-mel." data-en="We check the bank statement and send your licence key by WhatsApp &amp; email.">We check the bank statement and send your licence key by WhatsApp &amp; email.</p>
+                    </div>
+                </li>
+                <li class="flex gap-3">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold shrink-0">3</span>
+                    <div class="min-w-0">
+                        <p class="text-white font-semibold" data-ms="Masukkan kunci &amp; mula" data-en="Enter the key &amp; start">Enter the key &amp; start</p>
+                        <p class="text-zinc-400 text-xs leading-relaxed" data-ms="Buka ArchitechScraper.exe, masukkan kunci SCR-XXXX-XXXX-XXXX, dan mula cari prospek pertama anda." data-en="Open ArchitechScraper.exe, enter the SCR-XXXX-XXXX-XXXX key, and start finding your first prospects.">Open ArchitechScraper.exe, enter the SCR-XXXX-XXXX-XXXX key, and start finding your first prospects.</p>
+                    </div>
+                </li>
+            </ol>
+        </div>
+
+        {#- ================================================== BANTUAN
+            E-mel ialah saluran UTAMA selepas bayar: ia dihantar kepada
+            manusia (support@), bukan bot jualan.
+
+            Butang WhatsApp dikekalkan kerana ramai pelanggan Malaysia lebih
+            suka WhatsApp, tetapi mesejnya SENGAJA bermula dengan
+            "BANTUAN PESANAN" dan kod rujukan supaya bot dapat mengenal pasti
+            ini kes selepas bayar — bukan pertanyaan harga — dan
+            mengeskalakannya kepada admin.
+
+            Sebelum ini mesej bermula "Hai Architech Systems, saya pesan..."
+            yang bot baca sebagai pertanyaan jualan biasa. Pelanggan yang
+            sudah bayar menerima jawapan harga, bukan bantuan. -#}
+        <div class="mt-6 rounded-xl border border-zinc-800 bg-zinc-950/40 p-5">
+            <p class="text-white font-semibold text-sm mb-1"
+               data-ms="Ada masalah semasa memasang?" data-en="Trouble installing?">Trouble installing?</p>
+            <p class="text-zinc-400 text-xs leading-relaxed mb-4"
+               data-ms="E-mel ialah cara terpantas. Sertakan kod rujukan {{ ref }} supaya kami terus tahu pesanan anda."
+               data-en="Email is fastest. Include reference {{ ref }} so we know your order straight away.">
+                Email is fastest. Include reference {{ reference }} so we know your order straight away.
+            </p>
+            <div class="flex flex-wrap gap-3">
+                <a href="mailto:{{ support_email }}?subject={{ ('BANTUAN PESANAN ' ~ reference)|urlencode }}&body={{ support_message|urlencode }}"
+                   class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 px-4 py-2.5 text-xs font-bold text-black transition">
+                    <i class="fa-solid fa-envelope text-sm" aria-hidden="true"></i>
+                    <span data-ms="E-mel sokongan" data-en="Email support">Email support</span>
+                </a>
+                <a href="https://wa.me/{{ support_whatsapp }}?text={{ support_message|urlencode }}"
+                   target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 px-4 py-2.5 text-xs font-bold text-zinc-200 transition">
+                    <i class="fa-brands fa-whatsapp text-sm" aria-hidden="true"></i>
+                    <span data-ms="WhatsApp" data-en="WhatsApp">WhatsApp</span>
+                </a>
+            </div>
+            <p class="mt-3 text-[11px] text-zinc-500 leading-relaxed"
+               data-ms="Kami jawab dalam waktu bekerja (Isnin–Sabtu, 9 pagi–6 petang)."
+               data-en="We reply during business hours (Mon–Sat, 9am–6pm).">
+                We reply during business hours (Mon–Sat, 9am–6pm).
+            </p>
+        </div>
+
+        <p class="mt-6 text-xs text-zinc-500 leading-relaxed">
+            <span data-ms="Pautan ini hanya untuk pesanan" data-en="This link is only for order">This link is only for order</span>
+            <strong class="text-zinc-400">{{ reference }}</strong>
+            <span data-ms="dan akan tamat tempoh. Simpan e-mel ini — ia mengandungi kod rujukan anda." data-en="and will expire. Keep this email — it contains your reference code.">and will expire. Keep this email — it contains your reference code.</span>
         </p>
     </div>
 </section>
