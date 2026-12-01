@@ -162,6 +162,26 @@ class NavbarCtaTests(unittest.TestCase):
         """Semua ikon butang guna `w-3.5` supaya lebar sejajar."""
         self.assertEqual(self.html.count('w-3.5 text-center'), 3)
 
+    def test_hanya_api_ai_buka_tab_baharu(self):
+        """Hanya API AI (perkhidmatan luaran) membuka tab baharu.
+
+        Arrestruct dan Scraper ialah halaman laman ini, jadi ia mesti kekal
+        dalam tab yang sama supaya butang 'kembali' pelayar berfungsi.
+        Arrestruct dahulunya menunjuk ke domain produksi secara hardcode,
+        yang memecahkan navigasi pada preview deployment.
+        """
+        block_start = self.html.find('nav-cta hidden md:inline-flex')
+        self.assertGreater(block_start, -1, 'blok CTA tidak dijumpai')
+        block = self.html[block_start:self.html.find('</nav>', block_start)]
+        self.assertEqual(block.count('target="_blank"'), 1)
+        self.assertIn('rel="noopener noreferrer"', block)
+
+    def test_pautan_guna_url_for_bukan_hardcode(self):
+        """Arrestruct mesti guna `url_for` supaya preview deployment berfungsi."""
+        self.assertIn('href="/arrestruct"', self.html)
+        self.assertNotIn('href="https://www.architechsystems.my/arrestruct"',
+                         self.html)
+
 
 class ScraperVideoPageTests(unittest.TestCase):
     """Video demo Google Drive pada halaman `/scraper` (seksyen `#demo`).
@@ -360,6 +380,34 @@ class ScraperPriceCleaningTests(unittest.TestCase):
         self.assertNotIn('\ufeff', location)
         self.assertIn('RM99', location)
         self.assertIn('RM149', location)
+
+
+class ScraperMarkupIntegrityTests(unittest.TestCase):
+    """Markup `/scraper` mesti seimbang dan tiada kod mati tertinggal.
+
+    Hero `<section>` pernah dibuka tanpa `</section>`, dan satu `</section>`
+    yatim duduk selepas `{% endblock %}` sehingga ia dirender selepas
+    `</html>`. Kedua-duanya rosak senyap kerana pelayar membetulkannya sendiri.
+    """
+
+    def setUp(self):
+        self.html = app.test_client().get('/scraper').get_data(as_text=True)
+
+    def test_section_seimbang(self):
+        self.assertEqual(self.html.count('<section'),
+                         self.html.count('</section>'))
+
+    def test_tiada_markup_selepas_html(self):
+        self.assertEqual(self.html.split('</html>')[-1].strip(), '')
+
+    def test_data_package_berfungsi(self):
+        """`data-package` menulis ke hidden input yang memang wujud."""
+        self.assertIn('data-package="standard"', self.html)
+        self.assertIn('name="package"', self.html)
+        self.assertIn('class="package-select', self.html)
+
+    def test_butang_langgan_masih_ke_borang(self):
+        self.assertIn('href="#langgan"', self.html)
 
 
 if __name__ == '__main__':
