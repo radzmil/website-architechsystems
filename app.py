@@ -46,6 +46,16 @@ app = Flask(__name__)
 # Require a persistent secret in production; never use a publicly known fallback.
 app.secret_key = os.environ.get('SECRET_KEY') or os.urandom(32)
 app.config['MAX_CONTENT_LENGTH'] = 2 * 1024 * 1024
+# Kuki sesi hanya dihantar melalui HTTPS (Vercel sentiasa HTTPS), tidak boleh
+# dibaca JavaScript, dan tidak dihantar bersama permintaan rentas laman —
+# melindungi borang daripada CSRF ringkas tanpa memecahkan penggunaan biasa.
+# `SESSION_COOKIE_SECURE` dimatikan dalam ujian kerana klien ujian Flask
+# berjalan pada http://localhost dan tidak akan menyimpan kuki Secure.
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE='Lax',
+    SESSION_COOKIE_SECURE=not app.config.get('TESTING', False),
+)
 
 def _clean_url(value, default=''):
     """Bersihkan URL daripada aksara yang sering tersalah masuk.
