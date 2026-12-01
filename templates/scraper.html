@@ -158,27 +158,77 @@ OXYGEN BARBERSHOP,601125162620,Salun Rambut</pre>
 </section>
 
 
+{# ------------------------------------------------------------------- demo #}
+{% if demo_video %}
+<section id="demo" class="border-t border-zinc-800 scroll-mt-24">
+    <div class="max-w-4xl mx-auto px-6 py-14 md:py-16">
+        <div class="mb-8 text-center">
+            <p class="text-emerald-400 text-xs font-mono uppercase tracking-[0.25em] mb-3">Architech Systems // Scraper</p>
+            <h2 class="text-2xl font-bold text-white mb-2" data-ms="Lihat Architech Scraper Beraksi" data-en="See Architech Scraper in Action">See Architech Scraper in Action</h2>
+            <p class="text-zinc-400 max-w-2xl mx-auto" data-ms="Video pendek ini menunjukkan cara Architech Scraper mengikis nombor perniagaan daripada Google Maps dan menghasilkan CSV siap untuk kempen WhatsApp anda." data-en="This short video shows how Architech Scraper pulls business numbers from Google Maps and produces a CSV ready for your WhatsApp campaign.">This short video shows how Architech Scraper pulls business numbers from Google Maps and produces a CSV ready for your WhatsApp campaign.</p>
+        </div>
+
+        {% if demo_video.kind == 'embed' %}
+        <div class="relative w-full aspect-video overflow-hidden rounded-2xl border border-emerald-500/30 bg-black">
+            <iframe class="absolute inset-0 w-full h-full"
+                    src="{{ demo_video.src }}"
+                    title="{{ 'Architech Scraper demo video (' ~ demo_video.provider ~ ')' }}"
+                    loading="lazy" allowfullscreen
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"></iframe>
+        </div>
+        {% set open_link = demo_video.src.replace('/preview', '/view')
+                          if demo_video.provider == 'Google Drive' else demo_video.src %}
+        <p class="text-xs text-zinc-500 mt-3 text-center">
+            <span data-ms="Video dihoskan di {{ demo_video.provider }}." data-en="Video hosted on {{ demo_video.provider }}.">Video hosted on {{ demo_video.provider }}.</span>
+            &middot;
+            <a href="{{ open_link }}" target="_blank" rel="noopener noreferrer"
+               class="text-emerald-400 hover:text-emerald-300 underline">
+                <span data-ms="Buka dalam tab baharu" data-en="Open in a new tab">Open in a new tab</span>
+            </a>
+        </p>
+        {% else %}
+        <div class="w-full overflow-hidden rounded-2xl border border-emerald-500/30 bg-black">
+            <video class="w-full h-auto max-h-[70vh] bg-black" controls preload="metadata" playsinline>
+                <source src="{{ demo_video.src }}" type="{{ demo_video.mime }}">
+                <span data-ms="Pelayar anda tidak menyokong main balik video." data-en="Your browser does not support video playback.">Your browser does not support video playback.</span>
+            </video>
+        </div>
+        {% endif %}
+
+        <p class="text-center mt-8">
+            <a href="#langgan"
+               class="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-6 py-3 font-semibold text-zinc-900 transition">
+                <i class="fa-solid fa-download" aria-hidden="true"></i>
+                <span data-ms="Mula Percubaan Percuma 14 Hari" data-en="Start Free 14-Day Trial">Start Free 14-Day Trial</span>
+            </a>
+        </p>
+    </div>
+</section>
+{% endif %}
+
 {# --------------------------------------------------------------- harga #}
 <section id="harga" class="max-w-6xl mx-auto px-6 py-14 md:py-16 scroll-mt-24">
     <h2 class="text-2xl font-bold text-white mb-2 text-center" data-ms="Satu Pakej. Semua Ciri." data-en="One Plan. All Features.">One Plan. All Features.</h2>
     <p class="text-zinc-400 text-center mb-10" data-ms="Tiada pakej berlapis. Tiada ciri tersembunyi. Cuba percuma 14 hari dahulu." data-en="No tiered plans. No hidden features. Try it free for 14 days first.">No tiered plans. No hidden features. Try it free for 14 days first.</p>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 justify-center">
         {% for pkg in packages %}
-        <div class="rounded-xl border {% if pkg.popular %}border-emerald-500/60 bg-emerald-950/20{% else %}border-zinc-800 bg-zinc-900/50{% endif %} p-6 flex flex-col relative">
+        <div class="rounded-xl border {% if pkg.popular %}border-emerald-500/60 bg-emerald-950/20{% else %}border-zinc-800 bg-zinc-900/50{% endif %} p-6 flex flex-col relative
+                    {% if packages|length == 1 %}sm:col-span-2 lg:col-span-3 lg:col-start-2 sm:col-start-1 justify-self-center w-full max-w-md{% endif %}">
             {% if pkg.popular %}
             <span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-emerald-500 px-3 py-1 text-[10px] font-bold text-zinc-900" data-ms="SATU-SATUNYA PAKEJ" data-en="THE ONLY PLAN">THE ONLY PLAN</span>
             {% endif %}
-            <h3 class="font-bold text-white text-lg mb-1" data-ms="{{ pkg.name }}" data-en="{{ pkg.name_en }}">{{ pkg.name_en }}</h3>
-            <p class="text-xs text-zinc-500 mb-4 font-mono"
+            <h3 class="font-bold text-white text-lg mb-1 text-center" data-ms="{{ pkg.name }}" data-en="{{ pkg.name_en }}">{{ pkg.name_en }}</h3>
+            <p class="text-xs text-zinc-500 mb-5 font-mono text-center leading-relaxed"
                data-ms="{{ pkg.duration }} &middot; {{ pkg.pcs }} PC &middot; {% if pkg.searches %}{{ pkg.searches }} carian/hari{% else %}carian tanpa had{% endif %}"
                data-en="{{ pkg.duration_en }} &middot; {{ pkg.pcs }} PC &middot; {% if pkg.searches %}{{ pkg.searches }} searches/day{% else %}unlimited searches{% endif %}">
                 {{ pkg.duration_en }} &middot; {{ pkg.pcs }} PC &middot; {% if pkg.searches %}{{ pkg.searches }} searches/day{% else %}unlimited searches{% endif %}
             </p>
-            <div class="mb-5">
+            <div class="mb-6 pb-6 border-b border-zinc-800/80 text-center">
                 {% if pkg.free %}
                 <span class="text-3xl font-extrabold text-emerald-400" data-ms="PERCUMA" data-en="FREE">FREE</span>
                 {% elif pkg.price %}
-                <div class="flex items-baseline gap-1.5">
+                <div class="flex items-baseline justify-center gap-1.5">
                     <span class="text-3xl font-extrabold text-white">RM{{ pkg.price }}</span>
                     <span class="text-xs text-zinc-500" data-ms="tahun pertama" data-en="first year">first year</span>
                 </div>
@@ -187,16 +237,16 @@ OXYGEN BARBERSHOP,601125162620,Salun Rambut</pre>
                 <span class="text-xl font-bold text-zinc-300" data-ms="Harga atas permintaan" data-en="Price on request">Price on request</span>
                 {% endif %}
             </div>
-            <ul class="space-y-2 mb-6 flex-1">
+            <ul class="space-y-2.5 mb-6 flex-1">
                 {% for item in pkg.features %}
-                <li class="flex items-start gap-2 text-xs text-zinc-400">
-                    <i class="fa-solid fa-check text-emerald-400 mt-0.5 text-[10px]" aria-hidden="true"></i>
+                <li class="flex items-start gap-2.5 text-xs text-zinc-400 leading-relaxed">
+                    <i class="fa-solid fa-check text-emerald-400 mt-0.5 w-3 text-center shrink-0" aria-hidden="true"></i>
                     <span data-ms="{{ item }}" data-en="{{ pkg.features_en[loop.index0] }}">{{ pkg.features_en[loop.index0] }}</span>
                 </li>
                 {% endfor %}
             </ul>
             <a href="#langgan" data-package="{{ pkg.key }}"
-               class="package-select block text-center rounded-lg {% if pkg.popular %}bg-emerald-500 hover:bg-emerald-400 text-zinc-900{% else %}border border-zinc-700 hover:border-emerald-500 text-zinc-200{% endif %} px-4 py-2.5 text-sm font-semibold transition">
+               class="package-select block w-full text-center rounded-lg {% if pkg.popular %}bg-emerald-500 hover:bg-emerald-400 text-zinc-900{% else %}border border-zinc-700 hover:border-emerald-500 text-zinc-200{% endif %} px-4 py-3 text-sm font-semibold transition">
                 <span data-ms="Langgan Sekarang" data-en="Subscribe Now">Subscribe Now</span>
             </a>
         </div>

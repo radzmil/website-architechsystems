@@ -97,6 +97,152 @@ class ScraperPageTests(unittest.TestCase):
         """Butang kad harga membawa `data-package` untuk borang."""
         self.assertIn('data-package="standard"', self._page())
 
+    def test_kad_harga_tunggal_di_tengah(self):
+        """Satu pakej sahaja — kad mesti di tengah, bukan tersangkut kiri.
+
+        Grid asal `lg:grid-cols-4` memaksa kad tunggal mengisi 1/4 lebar di
+        kolum pertama. Kad tunggal kini dijarakkan ke kolum tengah dengan
+        `col-start` + `justify-self-center` + `max-w-md`.
+        """
+        html = self._page()
+        self.assertIn('lg:col-start-2', html)
+        self.assertIn('justify-self-center', html)
+        self.assertIn('max-w-md', html)
+
+    def test_kandungan_kad_harga_ditengah(self):
+        """Tajuk, harga dan butang dalam kad harga rata tengah."""
+        html = self._page()
+        self.assertIn('text-lg mb-1 text-center', html)
+        self.assertIn('justify-center gap-1.5', html)
+        self.assertIn('package-select block w-full text-center', html)
+
+
+class NavbarCtaTests(unittest.TestCase):
+    """Butang CTA navbar (API AI / Arrestruct / Scraper) seragam."""
+
+    def setUp(self):
+        self.html = app.test_client().get('/').get_data(as_text=True)
+
+    def _cta_links(self):
+        """Kumpul tag `<a>` yang guna kelas `nav-cta`."""
+        return [line for line in self.html.splitlines()
+                if 'class="nav-cta' in line]
+
+    def test_tiga_butang_cta_hadir(self):
+        self.assertEqual(len(self._cta_links()), 3)
+
+    def test_semua_butang_guna_kelas_seragam(self):
+        """Setiap butang mesti ada `nav-cta` + `items-center` + `justify-center`.
+
+        Tanpa ketiga-tiga, tinggi butang berbeza kerana bilangan ikon berbeza
+        (Arrestruct ada dot status, API AI ada ikon sahaja).
+        """
+        for link in self._cta_links():
+            self.assertIn('nav-cta', link)
+            self.assertIn('items-center', link)
+            self.assertIn('justify-center', link)
+
+    def test_tiada_padding_tak_seragam(self):
+        """Padding lama `px-4`/`px-5` bertindih mesti dibuang.
+
+        Saiz butang kini dikawal `.nav-cta` supaya tinggi dan lebar sama.
+        """
+        for link in self._cta_links():
+            self.assertNotIn('px-5', link)
+            self.assertNotIn('py-2.5', link)
+            self.assertNotIn('px-4', link)
+
+    def test_kelas_nav_cta_ditakrif_dalam_css(self):
+        self.assertIn('.nav-cta {', self.html)
+        self.assertIn('height: 2.375rem', self.html)
+        self.assertIn('min-width: 6.5rem', self.html)
+
+    def test_ikon_saiz_tetap(self):
+        """Semua ikon butang guna `w-3.5` supaya lebar sejajar."""
+        self.assertEqual(self.html.count('w-3.5 text-center'), 3)
+
+
+class ScraperVideoPageTests(unittest.TestCase):
+    """Video demo Google Drive pada halaman `/scraper` (seksyen `#demo`).
+
+    Corak sama seperti `test_arrestruct_video.py`: URL dikawal melalui
+    `SCRAPER_DEMO_VIDEO_URL`, dan `resolve_demo_video()` menukar pautan kongsi
+    Drive (`/view?usp=drive_link`) kepada embed `/preview`.
+    """
+
+    #: Pautan video sebenar yang dimasukkan oleh pengguna.
+    DRIVE_URL = ('https://drive.google.com/file/d/'
+                 '1Li1rKfZamHLfwKF2v6VtM1RrnRu_nS6H/view?usp=drive_link')
+    #: Bentuk embed yang betul — `/preview`, bukan `/view`.
+    DRIVE_EMBED = ('https://drive.google.com/file/d/'
+                   '1Li1rKfZamHLfwKF2v6VtM1RrnRu_nS6H/preview')
+    #: Bentuk `/view` yang dijana semula oleh template (tanpa query `?usp`).
+    DRIVE_VIEW = ('https://drive.google.com/file/d/'
+                  '1Li1rKfZamHLfwKF2v6VtM1RrnRu_nS6H/view')
+
+    def setUp(self):
+        self.client = app.test_client()
+
+    def _page(self, url):
+        with patch('app.SCRAPER_DEMO_VIDEO_URL', url):
+            return self.client.get('/scraper').get_data(as_text=True)
+
+    def test_seksyen_tersembunyi_jika_tiada_video(self):
+        page = self._page('')
+        self.assertNotIn('id="demo"', page)
+        self.assertNotIn('href="#demo"', page)
+        self.assertNotIn('<iframe', page)
+
+    def test_video_drive_dirender_sebagai_embed(self):
+        page = self._page(self.DRIVE_URL)
+        self.assertIn('id="demo"', page)
+        self.assertIn('href="#demo"', page)
+        self.assertIn(self.DRIVE_EMBED, page)
+        # Pautan `/view` tidak boleh masuk atribut src — hanya `/preview`.
+        self.assertNotIn('src="' + self.DRIVE_URL + '"', page)
+        self.assertIn('aspect-video', page)
+
+    def test_iframe_ada_atribut_keselamatan(self):
+        page = self._page(self.DRIVE_URL)
+        self.assertIn('allowfullscreen', page)
+        self.assertIn('referrerpolicy="strict-origin-when-cross-origin"', page)
+        self.assertIn('loading="lazy"', page)
+
+    def test_pautan_buka_tab_baharu_ke_halaman_view(self):
+        """Butang 'Open in a new tab' menunjuk ke `/view`, bukan `/preview`."""
+        page = self._page(self.DRIVE_URL)
+        self.assertIn('href="' + self.DRIVE_VIEW + '"', page)
+        self.assertNotIn('href="' + self.DRIVE_EMBED + '"', page)
+        self.assertIn('rel="noopener noreferrer"', page)
+        self.assertIn('target="_blank"', page)
+
+    def test_video_tidak_mengganggu_seksyen_lain(self):
+        page = self._page(self.DRIVE_URL)
+        for anchor in ('id="harga"', 'id="langgan"'):
+            self.assertIn(anchor, page)
+        self.assertIn('data-package="standard"', page)
+
+    def test_seksyen_demo_dwibahasa(self):
+        page = self._page(self.DRIVE_URL)
+        self.assertIn('data-en="See Architech Scraper in Action"', page)
+        self.assertIn('data-ms="Lihat Architech Scraper Beraksi"', page)
+
+    def test_url_tidak_sah_menyembunyikan_seksyen(self):
+        for bad in ('javascript:alert(1)',
+                    'https://drive.google.com/drive/folders/abc123',
+                    'https://evil.test/demo.html'):
+            page = self._page(bad)
+            self.assertNotIn('id="demo"', page, bad)
+            self.assertNotIn('<iframe', page, bad)
+
+    def test_fail_video_terus_guna_tag_video(self):
+        url = 'https://example.com/scraper-demo.mp4'
+        page = self._page(url)
+        self.assertIn('<video', page)
+        self.assertIn('src="' + url + '"', page)
+        self.assertIn('type="video/mp4"', page)
+        self.assertNotIn('<iframe', page)
+
 
 class ScraperSubscribeTests(unittest.TestCase):
     """Borang langganan menghantar mesej WhatsApp yang betul."""
