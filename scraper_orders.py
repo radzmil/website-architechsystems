@@ -26,8 +26,12 @@ from email.message import EmailMessage
 from pathlib import Path
 
 #: E-mel sokongan/admin. Notifikasi pesanan dihantar ke sini.
+#: Lalai mesti akaun yang benar-benar wujud pada Zoho — e-mel dihantar sebagai
+#: `From:` alamat ini sambil login sebagai `SMTP_USERNAME`, jadi alamat yang
+#: tidak wujud akan ditolak oleh pelayan. `app.py` sudah menggunakan alamat
+#: yang sama untuk borang Hubungi.
 SUPPORT_EMAIL = os.environ.get(
-    'SUPPORT_EMAIL', 'admin@architechsystems.my').strip()
+    'SUPPORT_EMAIL', 'support@architechsystems.my').strip()
 
 #: Awalan kod rujukan pesanan.
 REFERENCE_PREFIX = 'ORD'

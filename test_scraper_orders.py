@@ -1,4 +1,4 @@
-"""Ujian sistem pesanan Architech Scraper (emel + pengesahan admin).
+﻿"""Ujian sistem pesanan Architech Scraper (emel + pengesahan admin).
 
 Jalankan dari folder website:
 
@@ -47,7 +47,7 @@ def smtp_env():
     """
     return {"SMTP_HOST": "smtp.test", "SMTP_USERNAME": "user",
             "SMTP_PASSWORD": "pass", "SMTP_SSL": "false",
-            "SUPPORT_EMAIL": "admin@architechsystems.my"}
+            "SUPPORT_EMAIL": "support@architechsystems.my"}
 
 
 def plain_body(message):
@@ -140,7 +140,7 @@ class TestOrderEmails(unittest.TestCase):
                 patch("smtplib.SMTP", FakeSMTP):
             orders.send_order_emails(ORDER)
         admin = FakeSMTP.sent[0]
-        self.assertEqual(admin["To"], "admin@architechsystems.my")
+        self.assertEqual(admin["To"], "support@architechsystems.my")
         self.assertIn("PESANAN BAHARU", admin["Subject"])
         self.assertIn("ORD-2026-0001", admin["Subject"])
 
@@ -175,7 +175,7 @@ class TestOrderEmails(unittest.TestCase):
                 patch("smtplib.SMTP", FakeSMTP):
             orders.send_order_emails(order)
         self.assertEqual(len(FakeSMTP.sent), 1)
-        self.assertEqual(FakeSMTP.sent[0]["To"], "admin@architechsystems.my")
+        self.assertEqual(FakeSMTP.sent[0]["To"], "support@architechsystems.my")
 
     def test_smtp_tiada_ralat_jelas(self):
         with patch.dict("os.environ", {}, clear=True):
@@ -369,6 +369,37 @@ class TestSummaryShape(unittest.TestCase):
                          {'pending': 1, 'paid': 1, 'delivered': 1})
         # Hanya 'paid' dan 'delivered' dikira sebagai hasil.
         self.assertEqual(result['revenue_sen'], 19800)
+
+
+class TestSenderAddressConsistency(unittest.TestCase):
+    """`From:` mesti alamat yang boleh dihantar oleh akaun yang login.
+
+    E-mel dihantar sebagai `From: SUPPORT_EMAIL` sambil login sebagai
+    `SMTP_USERNAME`. Jika kedua-duanya berbeza domain-akaun dan pelayan tidak
+    mempunyai alias, Zoho menolak mesej. Nilai lalai kod mesti akaun yang
+    benar-benar wujud, dan `app.py` mesti guna alamat yang sama.
+    """
+
+    def test_lalai_support_email_ialah_akaun_zoho_sedia_ada(self):
+        """Lalai tidak boleh merujuk peti yang belum didaftarkan."""
+        import importlib
+        import os as _os
+
+        saved = _os.environ.pop('SUPPORT_EMAIL', None)
+        try:
+            reloaded = importlib.reload(orders)
+            self.assertEqual(reloaded.SUPPORT_EMAIL,
+                             'support@architechsystems.my')
+            self.assertNotIn('admin@', reloaded.SUPPORT_EMAIL)
+        finally:
+            if saved is not None:
+                _os.environ['SUPPORT_EMAIL'] = saved
+            importlib.reload(orders)
+
+    def test_app_dan_scraper_orders_sepakat(self):
+        """Satu alamat untuk borang Hubungi dan notifikasi pesanan."""
+        from app import SUPPORT_EMAIL as app_support
+        self.assertEqual(app_support, orders.SUPPORT_EMAIL)
 
 
 class TestPaymentVerification(unittest.TestCase):
