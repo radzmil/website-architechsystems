@@ -82,6 +82,7 @@
            sejajar rapi walaupun bilangan ikon berbeza. `line-height` tetap
            menghalang tinggi berubah mengikut kandungan. */
         .nav-cta {
+            position: relative;
             height: 2.375rem;            /* 38px — sama untuk semua */
             min-width: 6.5rem;           /* lebar minimum supaya kelihatan seragam */
             padding: 0 1rem;
@@ -93,11 +94,49 @@
             letter-spacing: 0.02em;
             white-space: nowrap;
             transition: background-color .2s ease, border-color .2s ease,
-                        color .2s ease;
+                        color .2s ease, box-shadow .3s ease;
+            isolation: isolate;
         }
         .nav-cta:focus-visible {
             outline: 2px solid #34d399;
             outline-offset: 2px;
+        }
+
+        /* ---------------------------------------------------------------
+           Denyut cahaya mengelilingi butang CTA.
+           Setiap butang menetapkan warna aksennya sendiri melalui
+           .nav-cta--green / --amber / --sky. Lapisan pseudo-element
+           berkedip lembut supaya pelawat nampak butang tanpa ia
+           mengganggu bacaan. Dimatikan apabila pengguna memilih
+           "kurangkan gerakan" pada sistem mereka.
+           --------------------------------------------------------------- */
+        .nav-cta::after {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: inherit;
+            background: var(--nav-glow, transparent);
+            opacity: 0;
+            z-index: -1;
+            animation: nav-pulse 2.6s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .nav-cta--green { --nav-glow: radial-gradient(circle, rgba(16,185,129,.55), transparent 70%); }
+        .nav-cta--amber { --nav-glow: radial-gradient(circle, rgba(245,158,11,.55), transparent 70%); }
+        .nav-cta--sky   { --nav-glow: radial-gradient(circle, rgba(56,189,248,.55), transparent 70%); }
+
+        /* Butang diselang-selang supaya tiga denyutan tidak berdenyut serentak. */
+        .nav-cta--green::after { animation-delay: 0s; }
+        .nav-cta--amber::after { animation-delay: .85s; }
+        .nav-cta--sky::after   { animation-delay: 1.7s; }
+
+        @keyframes nav-pulse {
+            0%, 100% { opacity: 0; }
+            45%      { opacity: 1; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .nav-cta::after { animation: none; opacity: .35; }
         }
         @media (max-width: 1023px) {
             .nav-cta { min-width: 0; }
@@ -130,7 +169,6 @@
             </div>
             <div class="hidden lg:flex items-center space-x-8 text-sm font-medium text-zinc-400">
                 <a href="/" class="hover:text-white transition" data-ms="Utama" data-en="Home">Home</a>
-                <a href="/scraper" class="hover:text-white transition" data-ms="Scraper" data-en="Scraper">Scraper</a>
                 <a href="/solutions" class="hover:text-white transition" data-ms="Penyelesaian" data-en="Solutions">Solutions</a>
                 <a href="/pricing" class="hover:text-white transition" data-ms="Produk & Langganan" data-en="Products & Subs">Products & Subs</a>
                 <a href="/marketplace" class="hover:text-white transition" data-ms="Marketplace" data-en="Marketplace">Marketplace</a>
@@ -147,21 +185,17 @@
                    laman ini, jadi ia kekal dalam tab yang sama supaya butang
                    "kembali" pelayar berfungsi seperti dijangka. #}
                 <a href="{{ ai_gateway_url }}" target="_blank" rel="noopener noreferrer"
-                   class="nav-cta hidden md:inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-black hover:from-emerald-400 hover:to-teal-400">
+                   class="nav-cta nav-cta--sky hidden md:inline-flex items-center justify-center gap-2 border border-sky-500/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20">
                     <i class="fa-solid fa-bolt w-3.5 text-center" aria-hidden="true"></i>
                     <span data-ms="API AI" data-en="API AI">API AI</span>
                 </a>
                 <a href="{{ url_for('arrestruct') }}"
-                   class="nav-cta hidden sm:inline-flex items-center justify-center gap-2 bg-zinc-100 text-zinc-900 hover:bg-white">
-                    <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </span>
+                   class="nav-cta nav-cta--amber hidden sm:inline-flex items-center justify-center gap-2 border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20">
+                    <i class="fa-solid fa-hard-drive w-3.5 text-center" aria-hidden="true"></i>
                     <span data-ms="Arrestruct" data-en="Arrestruct">Arrestruct</span>
-                    <i class="fa-solid fa-download w-3.5 text-center text-emerald-600" aria-hidden="true"></i>
                 </a>
                 <a href="{{ url_for('scraper') }}"
-                   class="nav-cta hidden sm:inline-flex items-center justify-center gap-2 border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20">
+                   class="nav-cta nav-cta--green hidden sm:inline-flex items-center justify-center gap-2 border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20">
                     <i class="fa-solid fa-crosshairs w-3.5 text-center" aria-hidden="true"></i>
                     <span data-ms="Scraper" data-en="Scraper">Scraper</span>
                 </a>
@@ -173,7 +207,6 @@
         <div id="mobile-menu" class="hidden lg:hidden border-t border-zinc-800/80 bg-[#050505]">
             <div class="max-w-7xl mx-auto px-4 py-3 grid gap-1">
                 <a href="/" class="mobile-nav-link rounded-md px-4 py-3 text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition" data-ms="Utama" data-en="Home">Home</a>
-                <a href="/scraper" class="mobile-nav-link rounded-md px-4 py-3 text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition" data-ms="Scraper" data-en="Scraper">Scraper</a>
                 <a href="/solutions" class="mobile-nav-link rounded-md px-4 py-3 text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition" data-ms="Penyelesaian" data-en="Solutions">Solutions</a>
                 <a href="/pricing" class="mobile-nav-link rounded-md px-4 py-3 text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition" data-ms="Produk & Langganan" data-en="Products & Subs">Products & Subs</a>
                 <a href="/marketplace" class="mobile-nav-link rounded-md px-4 py-3 text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition" data-ms="Marketplace" data-en="Marketplace">Marketplace</a>

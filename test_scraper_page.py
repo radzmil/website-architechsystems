@@ -170,7 +170,7 @@ class NavbarCtaTests(unittest.TestCase):
         Arrestruct dahulunya menunjuk ke domain produksi secara hardcode,
         yang memecahkan navigasi pada preview deployment.
         """
-        block_start = self.html.find('nav-cta hidden md:inline-flex')
+        block_start = self.html.find('nav-cta nav-cta--sky')
         self.assertGreater(block_start, -1, 'blok CTA tidak dijumpai')
         block = self.html[block_start:self.html.find('</nav>', block_start)]
         self.assertEqual(block.count('target="_blank"'), 1)

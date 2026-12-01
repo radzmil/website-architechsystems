@@ -185,6 +185,163 @@
     <!-- GARIS PEMISAH KEMAS -->
     <div class="max-w-7xl mx-auto border-t border-zinc-800/80 my-16"></div>
 
+    {#- ============================================================
+        TIGA PRODUK UTAMA — pakej dan butiran ringkas.
+        Sebelum ini pengunjung harus membuka setiap halaman produk
+        untuk mengetahui harga dan ciri. Blok ini memberi gambaran
+        lengkap di satu tempat supaya mereka boleh membandingkan
+        sebelum ke halaman penuh.
+        ============================================================ -#}
+    <div class="max-w-7xl mx-auto mb-16">
+        <div class="text-center mb-12">
+            <span class="text-xs font-mono text-indigo-400 uppercase tracking-widest block mb-3"
+                  data-ms="// PRODUK KAMI" data-en="// OUR PRODUCTS">// OUR PRODUCTS</span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight mb-4"
+                data-ms="Tiga Produk. Satu Matlamat: Automasi." data-en="Three Products. One Goal: Automation.">
+                Three Products. One Goal: Automation.
+            </h2>
+            <p class="text-zinc-400 text-sm max-w-2xl mx-auto"
+               data-ms="Setiap produk menyelesaikan satu masalah berbeza. Pilih yang sesuai dengan keperluan anda — atau hubungi kami untuk nasihat."
+               data-en="Each product solves a different problem. Pick the one that fits — or contact us for advice.">
+                Each product solves a different problem. Pick the one that fits — or contact us for advice.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- ============================== ARCHITECH SCRAPER ============================== -->
+            <article class="glass-panel p-7 rounded-2xl border-2 border-emerald-500/30 relative overflow-hidden flex flex-col">
+                <div class="absolute top-0 right-0 bg-emerald-600 text-white text-[10px] font-mono px-3 py-1 rounded-bl-xl uppercase tracking-wider"
+                     data-ms="BARU" data-en="NEW">NEW</div>
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-lg">
+                        <i class="fa-solid fa-crosshairs" aria-hidden="true"></i>
+                    </span>
+                    <h3 class="text-xl font-bold text-white">Architech Scraper</h3>
+                </div>
+                <p class="text-zinc-400 text-sm leading-relaxed mb-5"
+                   data-ms="Cari nombor telefon perniagaan tempatan di Google Maps dan eksport ke CSV — siap untuk WhatsApp."
+                   data-en="Find local business phone numbers on Google Maps and export them to CSV — ready for WhatsApp.">
+                    Find local business phone numbers on Google Maps and export them to CSV — ready for WhatsApp.
+                </p>
+
+                <div class="space-y-2.5 text-xs text-zinc-300 mb-6 flex-1">
+                    <div class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-0.5" aria-hidden="true"></i><span data-ms="Sehingga 500 prospek setiap carian" data-en="Up to 500 prospects per search">Up to 500 prospects per search</span></div>
+                    <div class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-0.5" aria-hidden="true"></i><span data-ms="Eksport CSV — Excel / CRM / WhatsApp" data-en="CSV export — Excel / CRM / WhatsApp">CSV export — Excel / CRM / WhatsApp</span></div>
+                    <div class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-0.5" aria-hidden="true"></i><span data-ms="Chromium disertakan, tiada muat turun tambahan" data-en="Chromium included, no extra download">Chromium included, no extra download</span></div>
+                    <div class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-0.5" aria-hidden="true"></i><span data-ms="Carian tanpa had — jeda 5 minit antara carian" data-en="Unlimited searches — 5-minute cooldown">Unlimited searches — 5-minute cooldown</span></div>
+                    <div class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-0.5" aria-hidden="true"></i><span data-ms="Windows 10/11 · 1 PC" data-en="Windows 10/11 · 1 PC">Windows 10/11 · 1 PC</span></div>
+                </div>
+
+                <div class="border-t border-zinc-800/80 pt-4 mb-5">
+                    <div class="flex items-baseline justify-between mb-1">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400" data-ms="Tahun Pertama" data-en="First Year">First Year</span>
+                        <span class="text-3xl font-extrabold text-white">RM{{ scraper_price_first }}</span>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400" data-ms="Perbaharui" data-en="Renewal">Renewal</span>
+                        <span class="text-base font-bold text-zinc-300">RM{{ scraper_price_renewal }}</span>
+                    </div>
+                    <p class="text-[10px] text-zinc-500 mt-2" data-ms="Percubaan percuma 14 hari. Tiada kad kredit." data-en="14-day free trial. No credit card.">14-day free trial. No credit card.</p>
+                </div>
+
+                <a href="{{ url_for('scraper') }}"
+                   class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-5 py-3 text-sm font-bold text-black transition">
+                    <i class="fa-solid fa-download" aria-hidden="true"></i>
+                    <span data-ms="Cuba Percuma" data-en="Try Free">Try Free</span>
+                </a>
+            </article>
+
+            <!-- ============================== ARRESTRUCT ============================== -->
+            <article class="glass-panel p-7 rounded-2xl border-2 border-amber-500/30 relative overflow-hidden flex flex-col">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 text-lg">
+                        <i class="fa-solid fa-hard-drive" aria-hidden="true"></i>
+                    </span>
+                    <h3 class="text-xl font-bold text-white">Arrestruct</h3>
+                </div>
+                <p class="text-zinc-400 text-sm leading-relaxed mb-5"
+                   data-ms="Susun dan baiki struktur fail pada pemacu storan USB / HDD — selamat, tanpa kehilangan data."
+                   data-en="Organise and repair file structure on USB / HDD drives — safely, without data loss.">
+                    Organise and repair file structure on USB / HDD drives — safely, without data loss.
+                </p>
+
+                <div class="space-y-2.5 text-xs text-zinc-300 mb-6 flex-1">
+                    <div class="flex items-start gap-2"><i class="fa-solid fa-check text-amber-500 mt-0.5" aria-hidden="true"></i><span data-ms="Susun fail automatik mengikut jenis & tarikh" data-en="Auto-organise files by type & date">Auto-organise files by type & date</span></div>
+                    <div class="flex items-start gap-2"><i class="fa-solid fa-check text-amber-500 mt-0.5" aria-hidden="true"></i><span data-ms="Baiki fail rosak tanpa format pemacu" data-en="Repair corrupted files without formatting">Repair corrupted files without formatting</span></div>
+                    <div class="flex items-start gap-2"><i class="fa-solid fa-check text-amber-500 mt-0.5" aria-hidden="true"></i><span data-ms="Pratonton sebelum sahkan — tiada pemadaman mengejut" data-en="Preview before confirming — no surprise deletions">Preview before confirming</span></div>
+                    <div class="flex items-start gap-2"><i class="fa-solid fa-check text-amber-500 mt-0.5" aria-hidden="true"></i><span data-ms="Windows 10/11 · Berjalan offline sepenuhnya" data-en="Windows 10/11 · Fully offline">Windows 10/11 · Fully offline</span></div>
+                </div>
+
+                <div class="border-t border-zinc-800/80 pt-4 mb-5">
+                    <div class="flex items-baseline justify-between mb-1">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400" data-ms="Percubaan" data-en="Trial">Trial</span>
+                        <span class="text-3xl font-extrabold text-white">{% if arrestruct_prices.trial and arrestruct_prices.trial != '0' %}RM{{ arrestruct_prices.trial }}{% else %}PERCUMA{% endif %}</span>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400" data-ms="Personal / Business" data-en="Personal / Business">Personal / Business</span>
+                        <span class="text-base font-bold text-zinc-300">{% if arrestruct_prices.personal %}RM{{ arrestruct_prices.personal }}{% else %}—{% endif %}{% if arrestruct_prices.business %} / RM{{ arrestruct_prices.business }}{% endif %}</span>
+                    </div>
+                    <p class="text-[10px] text-zinc-500 mt-2" data-ms="{% if arrestruct_prices.personal %}Lesen kekal — tiada langganan bulanan.{% else %}Harga disahkan melalui WhatsApp.{% endif %}" data-en="{% if arrestruct_prices.personal %}Perpetual licence — no monthly subscription.{% else %}Price confirmed via WhatsApp.{% endif %}">{% if arrestruct_prices.personal %}Perpetual licence — no monthly subscription.{% else %}Price confirmed via WhatsApp.{% endif %}</p>
+                </div>
+
+                <a href="{{ url_for('arrestruct') }}"
+                   class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 px-5 py-3 text-sm font-bold text-black transition">
+                    <i class="fa-solid fa-download" aria-hidden="true"></i>
+                    <span data-ms="Lihat Pakej" data-en="View Packages">View Packages</span>
+                </a>
+            </article>
+
+            <!-- ============================== API AI ============================== -->
+            <article class="glass-panel p-7 rounded-2xl border-2 border-sky-500/30 relative overflow-hidden flex flex-col">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-500/40 text-sky-400 text-lg">
+                        <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+                    </span>
+                    <h3 class="text-xl font-bold text-white">Architech AI</h3>
+                </div>
+                <p class="text-zinc-400 text-sm leading-relaxed mb-5"
+                   data-ms="Satu kunci API untuk semua model AI terkemuka. Prabayar — bayar ikut penggunaan sahaja."
+                   data-en="One API key for every leading AI model. Prepaid — pay only for what you use.">
+                    One API key for every leading AI model. Prepaid — pay only for what you use.
+                </p>
+
+                <div class="space-y-2.5 text-xs text-zinc-300 mb-6 flex-1">
+                    <div class="flex items-start gap-2"><i class="fa-solid fa-check text-sky-500 mt-0.5" aria-hidden="true"></i><span data-ms="Serasi SDK OpenAI — tukar satu baris kod" data-en="OpenAI SDK compatible — change one line">OpenAI SDK compatible — change one line</span></div>
+                    <div class="flex items-start gap-2"><i class="fa-solid fa-check text-sky-500 mt-0.5" aria-hidden="true"></i><span data-ms="Model Claude, GPT dan Gemini dalam satu akaun" data-en="Claude, GPT and Gemini in one account">Claude, GPT and Gemini in one account</span></div>
+                    <div class="flex items-start gap-2"><i class="fa-solid fa-check text-sky-500 mt-0.5" aria-hidden="true"></i><span data-ms="Bayar dengan FPX atau DuitNow QR" data-en="Pay with FPX or DuitNow QR">Pay with FPX or DuitNow QR</span></div>
+                    <div class="flex items-start gap-2"><i class="fa-solid fa-check text-sky-500 mt-0.5" aria-hidden="true"></i><span data-ms="Tiada langganan bulanan — kredit tidak hangus" data-en="No monthly subscription — credits do not expire">No monthly subscription — credits do not expire</span></div>
+                    <div class="flex items-start gap-2"><i class="fa-solid fa-check text-sky-500 mt-0.5" aria-hidden="true"></i><span data-ms="Permintaan yang gagal tidak dicaj" data-en="Failed requests are not charged">Failed requests are not charged</span></div>
+                </div>
+
+                <div class="border-t border-zinc-800/80 pt-4 mb-5">
+                    <div class="flex items-baseline justify-between mb-1">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-sky-400" data-ms="Mula Dari" data-en="Starting From">Starting From</span>
+                        <span class="text-3xl font-extrabold text-white">RM5</span>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400" data-ms="Model" data-en="Models">Models</span>
+                        <span class="text-xs font-bold text-zinc-300" data-ms="Semua model terkemuka" data-en="All leading models">All leading models</span>
+                    </div>
+                    <p class="text-[10px] text-zinc-500 mt-2" data-ms="Prabayar. Tiada yuran bulanan, tiada kontrak." data-en="Prepaid. No monthly fee, no contract.">Prepaid. No monthly fee, no contract.</p>
+                </div>
+
+                <a href="{{ ai_gateway_url }}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 hover:bg-sky-400 px-5 py-3 text-sm font-bold text-black transition">
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    <span data-ms="Buka Dashboard" data-en="Open Dashboard">Open Dashboard</span>
+                </a>
+            </article>
+
+        </div>
+    </div>
+
+    <!-- GARIS PEMISAH KEMAS -->
+    <div class="max-w-7xl mx-auto border-t border-zinc-800/80 my-16"></div>
+
+
+
+
     <!-- BAHAGIAN PALING BAWAH: Jaminan SLA & Kepercayaan Korporat -->
     <div class="max-w-7xl mx-auto mb-16 grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="glass-panel p-6 rounded-2xl border border-zinc-800/80 text-center">

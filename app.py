@@ -488,7 +488,15 @@ def pricing():
     if (parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password
             or parsed.path or parsed.query or parsed.fragment):
         demo_url = None
-    return render_template('pricing.html', voice_demo_url=demo_url)
+    # Harga produk dipaparkan pada kad perbandingan. Dihantar sebagai
+    # pemboleh ubah template supaya nilai dalam `app.py` (dan env Vercel)
+    # kekal satu sumber kebenaran — halaman /scraper dan /arrestruct
+    # membaca nilai yang sama.
+    return render_template(
+        'pricing.html', voice_demo_url=demo_url,
+        scraper_price_first=SCRAPER_PRICES['first_year'],
+        scraper_price_renewal=SCRAPER_PRICES['renewal'],
+        arrestruct_prices=ARRESTRUCT_PRICES)
 
 
 @app.get('/marketplace')
