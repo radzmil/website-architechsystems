@@ -182,8 +182,10 @@ SCRAPER_WHATSAPP = os.environ.get(
 # Versi yang dipaparkan. Kemas kini apabila ZIP baharu dimuat naik.
 SCRAPER_VERSION = _clean_scalar(os.environ.get('SCRAPER_VERSION'), '1.0.0')
 
-# Saiz ZIP untuk paparan (bukan dikira automatik).
-SCRAPER_SIZE_MB = _clean_scalar(os.environ.get('SCRAPER_SIZE_MB'), '78')
+# Saiz ZIP untuk paparan (bukan dikira automatik). 287 MB sejak Chromium
+# dibundel bersama ZIP — sebelum ini 78 MB kerana pelanggan memuat turun
+# Chromium secara berasingan selepas memasang.
+SCRAPER_SIZE_MB = _clean_scalar(os.environ.get('SCRAPER_SIZE_MB'), '287')
 
 # Harga pakej (RM). Kosong = papar "Hubungi".
 # Satu pakej sahaja: RM99 tahun pertama, RM149 renew. Percubaan 14 hari percuma.
