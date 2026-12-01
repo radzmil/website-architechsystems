@@ -47,6 +47,40 @@
     </div>
 </section>
 
+{#- CTA utama. Homepage sebelum ini membuka dengan video korporat, jadi
+    pelanggan perlu menonton dahulu sebelum tahu apa yang dijual. Blok ini
+    memberi satu tindakan yang jelas — percubaan percuma Scraper — dengan
+    bukti konkrit (masa, bilangan prospek) dan tiada komitmen. -#}
+<section class="py-14 px-6 border-b border-zinc-800/80 bg-gradient-to-b from-emerald-950/20 to-transparent">
+    <div class="max-w-4xl mx-auto text-center">
+        <span class="text-xs font-mono text-emerald-400 uppercase tracking-widest block mb-3"
+              data-ms="// PRODUK TERBARU" data-en="// LATEST PRODUCT">// LATEST PRODUCT</span>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-white leading-tight mb-4"
+            data-ms="Cari 50 nombor perniagaan dalam 20 minit."
+            data-en="Find 50 business numbers in 20 minutes.">
+            Find 50 business numbers in 20 minutes.
+        </h2>
+        <p class="text-zinc-400 text-sm md:text-base max-w-2xl mx-auto mb-8 leading-relaxed"
+           data-ms="Architech Scraper membaca nombor telefon perniagaan tempatan dari Google Maps dan menyimpannya sebagai CSV — siap untuk WhatsApp. Tiada taip manual."
+           data-en="Architech Scraper reads local business phone numbers from Google Maps and saves them as a CSV — ready for WhatsApp. No manual typing.">
+            Architech Scraper reads local business phone numbers from Google Maps
+            and saves them as a CSV — ready for WhatsApp. No manual typing.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a href="/scraper"
+               class="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-7 py-4 text-sm font-bold text-black transition shadow-lg shadow-emerald-500/20">
+                <i class="fa-solid fa-download" aria-hidden="true"></i>
+                <span data-ms="Cuba Percuma 14 Hari" data-en="Try Free for 14 Days">Try Free for 14 Days</span>
+            </a>
+            <span class="text-xs font-mono text-zinc-500"
+                  data-ms="Tiada kad kredit · Windows 10/11 · 287 MB"
+                  data-en="No credit card · Windows 10/11 · 287 MB">
+                No credit card · Windows 10/11 · 287 MB
+            </span>
+        </div>
+    </div>
+</section>
+
 <!-- SEKSYEN VIDEO KORPORAT TUNGGAL -->
 <section class="py-20 px-6 border-b border-zinc-800/80 bg-[#030305] text-center">
     <div class="max-w-4xl mx-auto">
@@ -291,13 +325,21 @@ print(response.choices[<span class="text-amber-400">0</span>].message.content)</
 <section class="py-20 px-6 text-center">
     <div class="max-w-4xl mx-auto glass-panel p-12 rounded-3xl border border-indigo-500/30 relative overflow-hidden">
         <div class="absolute inset-0 bg-gradient-to-tr from-indigo-600/10 to-transparent pointer-events-none"></div>
-        <h2 class="text-3xl font-bold text-white mb-4" data-ms="Bersedia Mengembangkan Bisnes & Pembelajaran Anak Anda?" data-en="Ready to Scale Your Business & Your Child's Learning?">Bersedia Mengembangkan Bisnes & Pembelajaran Anak Anda?</h2>
-        <p class="text-zinc-400 text-sm max-w-xl mx-auto mb-8" data-ms="Hubungi pasukan kami untuk mula pasang bot WhatsApp perniagaan atau dapatkan portal pendidikan Cikgu Leea." data-en="Contact our team to start setting up your business WhatsApp bot or get the Cikgu Leea educational portal.">
-            Hubungi pasukan kami untuk mula pasang bot WhatsApp perniagaan atau dapatkan portal pendidikan Cikgu Leea.
+        <h2 class="text-3xl font-bold text-white mb-4" data-ms="Tak pasti sistem mana yang sesuai?" data-en="Not Sure Which System Fits?">Tak pasti sistem mana yang sesuai?</h2>
+        <p class="text-zinc-400 text-sm max-w-xl mx-auto mb-8" data-ms="Ceritakan bisnes anda dan masalah yang ingin diselesaikan. Kami cadangkan pilihan yang paling sesuai — tiada komitmen." data-en="Tell us about your business and the problem you want solved. We will suggest the best fit — no commitment.">
+            Ceritakan bisnes anda dan masalah yang ingin diselesaikan.
+            Kami cadangkan pilihan yang paling sesuai — tiada komitmen.
         </p>
-        <a href="https://wa.me/60183172114" target="_blank" rel="noopener noreferrer" class="inline-flex items-center bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm px-8 py-4 rounded-xl shadow-lg shadow-indigo-500/25 transition">
-            <i class="fa-brands fa-whatsapp mr-3 text-lg"></i> <span data-ms="Whatsapp Kami Sekarang" data-en="WhatsApp Us Now">Whatsapp Kami Sekarang</span>
-        </a>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a href="/contact" class="inline-flex items-center bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm px-8 py-4 rounded-xl shadow-lg shadow-indigo-500/25 transition">
+                <i class="fa-solid fa-envelope mr-3 text-base"></i>
+                <span data-ms="Hubungi Kami" data-en="Contact Us">Contact Us</span>
+            </a>
+            <a href="https://wa.me/60183172114" target="_blank" rel="noopener noreferrer" class="inline-flex items-center bg-transparent border border-indigo-500/40 hover:bg-indigo-500/10 text-indigo-300 font-bold text-sm px-8 py-4 rounded-xl transition">
+                <i class="fa-brands fa-whatsapp mr-3 text-lg"></i>
+                <span data-ms="WhatsApp" data-en="WhatsApp">WhatsApp</span>
+            </a>
+        </div>
     </div>
 </section>
 
