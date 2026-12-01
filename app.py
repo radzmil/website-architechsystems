@@ -149,10 +149,16 @@ ARRESTRUCT_VERSION = _clean_scalar(os.environ.get('ARRESTRUCT_VERSION'), '1.0.0'
 ARRESTRUCT_SIZE_MB = _clean_scalar(os.environ.get('ARRESTRUCT_SIZE_MB'), '36')
 
 # Harga pakej (RM). Kosong = papar "Hubungi". Ditukar melalui env atau template.
+#
+# Lalai disamakan dengan harga sebenar yang dipaparkan pada /arrestruct
+# (Personal RM99, Business RM249 setahun). Sebelum ini lalai kosong, jadi
+# kad perbandingan pada /pricing memaparkan "—" apabila env tidak disalin ke
+# deployment baharu — harga betul wujud pada env Vercel tetapi hilang pada
+# preview deployment dan pembangunan setempat.
 ARRESTRUCT_PRICES = {
     'trial': _clean_scalar(os.environ.get('ARRESTRUCT_PRICE_TRIAL'), '0'),
-    'personal': _clean_scalar(os.environ.get('ARRESTRUCT_PRICE_PERSONAL')),
-    'business': _clean_scalar(os.environ.get('ARRESTRUCT_PRICE_BUSINESS')),
+    'personal': _clean_scalar(os.environ.get('ARRESTRUCT_PRICE_PERSONAL'), '99'),
+    'business': _clean_scalar(os.environ.get('ARRESTRUCT_PRICE_BUSINESS'), '249'),
 }
 
 # Video demo pada halaman Arrestruct (seksyen #demo).
@@ -496,7 +502,7 @@ def pricing():
         'pricing.html', voice_demo_url=demo_url,
         scraper_price_first=SCRAPER_PRICES['first_year'],
         scraper_price_renewal=SCRAPER_PRICES['renewal'],
-        arrestruct_prices=ARRESTRUCT_PRICES)
+        arrestruct_packages=_arrestruct_packages())
 
 
 @app.get('/marketplace')
@@ -727,14 +733,19 @@ def _marketplace_db_url():
     return ''
 
 
-@app.get('/arrestruct')
-def arrestruct():
-    """Laman jualan Arrestruct — ciri, harga, muat turun, langganan.
+def _arrestruct_packages():
+    """Bina senarai pakej Arrestruct untuk halaman jualan dan /pricing.
 
-    Halaman ini juga boleh dicapai melalui subdomain
-    `arrestruct.architechsystems.my` yang dipetakan ke projek Vercel yang sama.
+    Satu sumber kebenaran: halaman `/arrestruct` dan kad perbandingan pada
+    `/pricing` mesti memaparkan harga, had dan ciri yang sama. Sebelum ini
+    senarai ini disalin dua kali dalam fail, jadi perubahan harga mudah
+    tertinggal pada satu halaman.
+
+    Returns:
+        Senarai dictionary pakej, termasuk `popular` dan `free` untuk
+        kawalan paparan template.
     """
-    packages = [
+    return [
         {
             'key': 'trial',
             'name': 'Trial',
@@ -806,6 +817,16 @@ def arrestruct():
             ],
         },
     ]
+
+
+@app.get('/arrestruct')
+def arrestruct():
+    """Laman jualan Arrestruct — ciri, harga, muat turun, langganan.
+
+    Halaman ini juga boleh dicapai melalui subdomain
+    `arrestruct.architechsystems.my` yang dipetakan ke projek Vercel yang sama.
+    """
+    packages = _arrestruct_packages()
     response = Response(render_template(
         'arrestruct.html',
         packages=packages,

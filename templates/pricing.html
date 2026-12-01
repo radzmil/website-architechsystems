@@ -273,16 +273,23 @@
                     <div class="flex items-start gap-2"><i class="fa-solid fa-check text-amber-500 mt-0.5" aria-hidden="true"></i><span data-ms="Windows 10/11 · Berjalan offline sepenuhnya" data-en="Windows 10/11 · Fully offline">Windows 10/11 · Fully offline</span></div>
                 </div>
 
-                <div class="border-t border-zinc-800/80 pt-4 mb-5">
-                    <div class="flex items-baseline justify-between mb-1">
-                        <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400" data-ms="Percubaan" data-en="Trial">Trial</span>
-                        <span class="text-3xl font-extrabold text-white">{% if arrestruct_prices.trial and arrestruct_prices.trial != '0' %}RM{{ arrestruct_prices.trial }}{% else %}PERCUMA{% endif %}</span>
+                <div class="border-t border-zinc-800/80 pt-4 mb-5 space-y-3">
+                    {% for pkg in arrestruct_packages %}
+                    <div class="{% if not loop.first %}border-t border-zinc-800/60 pt-3{% endif %}">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <span class="text-[11px] font-mono uppercase tracking-wider {% if pkg.popular %}text-amber-400{% else %}text-zinc-400{% endif %}">{{ pkg.name }}</span>
+                            <span class="text-right whitespace-nowrap">
+                                {% if pkg.free %}
+                                <span class="text-base font-extrabold text-white" data-ms="PERCUMA" data-en="FREE">FREE</span>
+                                {% else %}
+                                <span class="text-base font-extrabold text-white">RM{{ pkg.price }}</span><span class="text-[10px] font-normal text-zinc-500"> / {{ 'tahun' if session.get('lang') != 'en' else 'yr' }}</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                        <p class="text-[10px] text-zinc-500 mt-0.5">{{ pkg.duration_en }} &middot; {{ pkg.pcs }} PC &middot; {{ pkg.sources }} {{ 'drive' if pkg.sources == 1 else 'drives' }}</p>
+                        <p class="text-[10px] text-zinc-500 leading-relaxed mt-1">{{ pkg.features_en|join(' · ') }}</p>
                     </div>
-                    <div class="flex items-baseline justify-between">
-                        <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400" data-ms="Personal / Business" data-en="Personal / Business">Personal / Business</span>
-                        <span class="text-base font-bold text-zinc-300">{% if arrestruct_prices.personal %}RM{{ arrestruct_prices.personal }}{% else %}—{% endif %}{% if arrestruct_prices.business %} / RM{{ arrestruct_prices.business }}{% endif %}</span>
-                    </div>
-                    <p class="text-[10px] text-zinc-500 mt-2" data-ms="{% if arrestruct_prices.personal %}Lesen kekal — tiada langganan bulanan.{% else %}Harga disahkan melalui WhatsApp.{% endif %}" data-en="{% if arrestruct_prices.personal %}Perpetual licence — no monthly subscription.{% else %}Price confirmed via WhatsApp.{% endif %}">{% if arrestruct_prices.personal %}Perpetual licence — no monthly subscription.{% else %}Price confirmed via WhatsApp.{% endif %}</p>
+                    {% endfor %}
                 </div>
 
                 <a href="{{ url_for('arrestruct') }}"
