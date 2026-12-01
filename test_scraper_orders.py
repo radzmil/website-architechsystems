@@ -48,6 +48,36 @@ def smtp_env():
             "SUPPORT_EMAIL": "admin@architechsystems.my"}
 
 
+def plain_body(message):
+    """Ambil bahagian teks polos daripada mesej berbilang bahagian.
+
+    `EmailMessage.set_content()` diikuti `add_alternative()` menghasilkan
+    `multipart/alternative`, jadi `get_content()` tidak lagi memulangkan teks
+    terus. Ujian lama memerlukan teks polos; ujian HTML guna `html_body()`.
+
+    Args:
+        message: Objek `EmailMessage` yang sudah dihantar.
+
+    Returns:
+        String badan teks polos.
+    """
+    return message.get_body(preferencelist=("plain",)).get_content()
+
+
+def html_body(message):
+    """Ambil bahagian HTML daripada mesej berbilang bahagian.
+
+    Args:
+        message: Objek `EmailMessage` yang sudah dihantar.
+
+    Returns:
+        String badan HTML, atau string kosong jika tiada bahagian HTML.
+    """
+    part = message.get_body(preferencelist=("html",))
+    return part.get_content() if part is not None else ""
+
+
+
 ORDER = {
     "id": 1,
     "reference": "ORD-2026-0001",
@@ -124,7 +154,7 @@ class TestOrderEmails(unittest.TestCase):
         with patch.dict("os.environ", smtp_env()), \
                 patch("smtplib.SMTP", FakeSMTP):
             orders.send_order_emails(ORDER)
-        body = FakeSMTP.sent[1].get_content()
+        body = plain_body(FakeSMTP.sent[1])
         self.assertIn("ORD-2026-0001", body)
         self.assertIn("RM99.00", body)
 
@@ -133,7 +163,8 @@ class TestOrderEmails(unittest.TestCase):
         with patch.dict("os.environ", smtp_env()), \
                 patch("smtplib.SMTP", FakeSMTP):
             orders.send_order_emails(ORDER, download_url=url)
-        self.assertIn(url, FakeSMTP.sent[1].get_content())
+        self.assertIn(url, plain_body(FakeSMTP.sent[1]))
+
 
     def test_tiada_emel_klien_hanya_admin(self):
         """Klien tanpa e-mel tetap menghasilkan pesanan admin."""
@@ -148,6 +179,86 @@ class TestOrderEmails(unittest.TestCase):
         with patch.dict("os.environ", {}, clear=True):
             with self.assertRaises(orders.OrderError):
                 orders.send_order_emails(ORDER)
+
+
+class TestEmphasizedHtml(unittest.TestCase):
+    """Item disorot dalam mesej berbilang bahagian (HTML + teks polos).
+
+    Setiap e-mel mesti ada dua bahagian: HTML (untuk klien moden) dan teks
+    polos (fallback). Item utama — kod rujukan, jumlah, kunci lesen — mesti
+    berada dalam kedua-dua bahagian supaya tiada maklumat hilang.
+    """
+
+    def setUp(self):
+        FakeSMTP.sent = []
+
+    def _send(self, **kwargs):
+        with patch.dict("os.environ", smtp_env()), \
+                patch("smtplib.SMTP", FakeSMTP):
+            orders.send_order_emails(ORDER, **kwargs)
+        return FakeSMTP.sent
+
+    def test_emel_multipart_ada_teks_dan_html(self):
+        admin, client = self._send()
+        for message in (admin, client):
+            self.assertTrue(message.is_multipart())
+            self.assertEqual(message.get_content_type(),
+                             "multipart/alternative")
+            self.assertTrue(plain_body(message).strip())
+            self.assertTrue(html_body(message).strip())
+
+    def test_html_admin_sorot_rujukan_dan_jumlah(self):
+        admin = self._send()[0]
+        body = html_body(admin)
+        self.assertIn("ORD-2026-0001", body)
+        self.assertIn("RM99.00", body)
+        # Rujukan dan jumlah mesti dalam blok tersorot, bukan teks biasa.
+        self.assertIn("Kod rujukan pesanan", body)
+        self.assertIn(f"color:{orders._BRAND_OK}", body)
+        self.assertIn(f"border:1px solid {orders._BRAND_ACCENT}", body)
+
+    def test_html_admin_ada_langkah_seterusnya(self):
+        body = html_body(self._send()[0])
+        self.assertIn("Langkah seterusnya", body)
+        self.assertIn("Workspace 07", body)
+
+    def test_html_klien_sorot_rujukan_dan_pautan(self):
+        url = "https://example.com/ArchitechScraper-Windows.zip"
+        body = html_body(self._send(download_url=url)[1])
+        self.assertIn("ORD-2026-0001", body)
+        self.assertIn("RM99.00", body)
+        self.assertIn("CARA BAYAR", body)
+        self.assertIn(f'href="{url}"', body)
+        self.assertIn("Muat turun sekarang", body)
+
+    def test_html_klien_tiada_butang_tanpa_pautan(self):
+        body = html_body(self._send()[1])
+        self.assertNotIn("Muat turun sekarang", body)
+
+    def test_html_escape_data_klien(self):
+        """Nama klien dengan HTML tidak boleh menyuntik markup."""
+        order = dict(ORDER, customer_name="<script>alert(1)</script>",
+                     reference="ORD-2026-<b>9</b>")
+        with patch.dict("os.environ", smtp_env()), \
+                patch("smtplib.SMTP", FakeSMTP):
+            orders.send_order_emails(order)
+        body = html_body(FakeSMTP.sent[0])
+        self.assertNotIn("<script>", body)
+        self.assertIn("&lt;script&gt;", body)
+        self.assertIn("&lt;b&gt;", body)
+
+    def test_html_kunci_lesen_disorot(self):
+        order = dict(ORDER, status="delivered",
+                     license_key="SCR-7K2M-9QX4-P3TB")
+        with patch.dict("os.environ", smtp_env()), \
+                patch("smtplib.SMTP", FakeSMTP):
+            orders.send_license_email(order)
+        body = html_body(FakeSMTP.sent[0])
+        self.assertIn("Kunci lesen anda", body)
+        self.assertIn("SCR-7K2M-9QX4-P3TB", body)
+        self.assertIn(f"color:{orders._BRAND_OK}", body)
+        self.assertIn("CARA AKTIFKAN", body)
+        self.assertIn("Disahkan", body)
 
 
 class TestPaymentVerification(unittest.TestCase):
@@ -202,9 +313,10 @@ class TestLicenseEmail(unittest.TestCase):
             self.assertTrue(orders.send_license_email(order))
         message = FakeSMTP.sent[0]
         self.assertEqual(message["To"], "ahmad@kedaikopi.my")
-        body = message.get_content()
+        body = plain_body(message)
         self.assertIn("SCR-7K2M-9QX4-P3TB", body)
         self.assertIn("AKTIFKAN", body)
+
 
     def test_tanpa_kunci_ralat(self):
         with self.assertRaises(orders.OrderError):
