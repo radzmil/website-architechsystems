@@ -17,6 +17,7 @@ tetap dihantar supaya pesanan tidak hilang sepenuhnya.
 from __future__ import annotations
 
 import html
+import logging
 import os
 import smtplib
 import ssl
@@ -30,6 +31,10 @@ SUPPORT_EMAIL = os.environ.get(
 
 #: Awalan kod rujukan pesanan.
 REFERENCE_PREFIX = 'ORD'
+
+#: Logger modul. Menggunakan logger bernama (bukan `root`) supaya amaran emel
+#: boleh ditapis dalam log Vercel dan senang dicari.
+_LOGGER = logging.getLogger(__name__)
 
 #: Warna jenama untuk e-mel HTML (sama dengan tema laman: indigo + emerald).
 _BRAND_ACCENT = '#4f46e5'
@@ -527,6 +532,7 @@ def send_order_emails(order, download_url='', whatsapp='60183172114'):
         admin_message['Reply-To'] = email
 
     admin_ok = False
+    client_ok = None
     with connection as smtp:
         if not use_ssl:
             smtp.starttls(context=ssl.create_default_context())
@@ -538,9 +544,21 @@ def send_order_emails(order, download_url='', whatsapp='60183172114'):
             client_message['To'] = email
             try:
                 smtp.send_message(client_message)
-            except smtplib.SMTPException:
-                # Pesanan sudah selamat; klien boleh dihubungi melalui telefon.
-                pass
+                client_ok = True
+            except smtplib.SMTPException as error:
+                # Pesanan sudah selamat dalam pangkalan data dan emel admin
+                # sudah keluar, jadi kegagalan ini tidak membatalkan apa-apa.
+                # Ia tetap direkod supaya admin tahu klien tidak menerima
+                # pengesahan dan perlu dihubungi melalui telefon/WhatsApp.
+                client_ok = False
+                _LOGGER.warning(
+                    'Emel pengesahan klien gagal untuk pesanan %s (%s): %s',
+                    reference, email, error)
+    if admin_ok and client_ok is False:
+        _LOGGER.warning(
+            'Pesanan %s disimpan, tetapi klien %s hanya boleh dihubungi '
+            'melalui telefon/WhatsApp.', reference, order.get(
+                'customer_phone', '-'))
     return admin_ok
 
 
@@ -804,4 +822,3 @@ def summary(conn):
                 revenue += int(amount)
     return {'total': total, 'by_status': by_status, 'revenue_sen': revenue}
 
-    return get_order(conn, order_id)

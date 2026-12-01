@@ -10,6 +10,8 @@ DB palsu supaya tiada data pelanggan tersentuh.
 import unittest
 from unittest.mock import MagicMock, patch
 
+from flask import session as flask_session
+
 import scraper_orders as orders
 
 
@@ -259,6 +261,114 @@ class TestEmphasizedHtml(unittest.TestCase):
         self.assertIn(f"color:{orders._BRAND_OK}", body)
         self.assertIn("CARA AKTIFKAN", body)
         self.assertIn("Disahkan", body)
+
+
+class TestSessionCookieHardening(unittest.TestCase):
+    """Kuki sesi mesti tidak boleh dibaca JavaScript dan tidak rentas laman.
+
+    Halaman ini menulis `session` untuk kiraan pelawat dan pilihan bahasa.
+    Tetapan Secure/HttpOnly/SameSite menghalang kuki dicuri melalui XSS atau
+    dihantar bersama permintaan rentas laman, tanpa memecahkan borang.
+    """
+
+    def test_tetapan_kuki_diketatkan(self):
+        from app import app as website
+        self.assertTrue(website.config['SESSION_COOKIE_HTTPONLY'])
+        self.assertEqual(website.config['SESSION_COOKIE_SAMESITE'], 'Lax')
+        self.assertTrue(website.config['SESSION_COOKIE_SECURE'])
+
+    def test_kuki_yang_dihantar_ada_atribut_keselamatan(self):
+        """`Set-Cookie` yang Flask hasilkan membawa atribut keselamatan.
+
+        Kiraan pelawat (satu-satunya penulis `session` di laman awam) hanya
+        aktif apabila pangkalan data tersedia, jadi ujian tidak boleh bergantung
+        pada laluan itu. Sebaliknya ia memanggil `save_session()` daripada
+        session interface — fungsi yang sama membina kuki sebenar — dan
+        memeriksa tajuk yang terhasil.
+        """
+        from app import app as website
+        interface = website.session_interface
+        with website.test_request_context('/scraper'):
+            flask_session['website_visitor_counted'] = True
+            response = website.response_class()
+            interface.save_session(website, flask_session, response)
+        cookies = response.headers.getlist('Set-Cookie')
+        cookie = next((c for c in cookies if c.startswith('session=')), '')
+        self.assertTrue(cookie, 'save_session sepatutnya menulis kuki session')
+        self.assertIn('HttpOnly', cookie)
+        self.assertIn('SameSite=Lax', cookie)
+        self.assertIn('Secure', cookie)
+
+    def test_borang_masih_berfungsi_dengan_kuki_ketat(self):
+        """Kuki Secure tidak boleh memutuskan aliran borang."""
+        from app import app as website
+        client = website.test_client()
+        with patch.dict('os.environ', {'SMTP_HOST': '', 'DATABASE_URL': ''}):
+            self.assertEqual(client.get('/scraper').status_code, 200)
+            response = client.post('/scraper/subscribe', data={
+                'name': 'Ahmad bin Ali', 'phone': '0123456789',
+                'email': 'ahmad@kedaikopi.my'})
+        self.assertEqual(response.status_code, 303)
+        self.assertIn('wa.me', response.headers.get('Location', ''))
+
+
+class TestClientEmailFailureLogged(unittest.TestCase):
+    """Emel klien yang gagal mesti direkod, bukan ditelan senyap.
+
+    Emel admin sudah keluar dan pesanan sudah selamat dalam DB, jadi kegagalan
+    ini bukan ralat maut — tetapi tanpa log, admin tidak tahu klien tidak
+    menerima pengesahan dan perlu dihubungi melalui telefon/WhatsApp.
+    """
+
+    def setUp(self):
+        FakeSMTP.sent = []
+
+    def _failing_client(self):
+        """SMTP palsu yang gagal HANYA untuk emel kedua (klien)."""
+        sent = FakeSMTP.sent
+
+        class FlakySMTP(FakeSMTP):
+            def send_message(self, message):
+                if sent:
+                    raise __import__('smtplib').SMTPException('peti penuh')
+                sent.append(message)
+
+        return FlakySMTP
+
+    def test_kegagalan_emel_klien_direkod(self):
+        with patch.dict('os.environ', smtp_env()), \
+                patch('smtplib.SMTP', self._failing_client()), \
+                self.assertLogs('scraper_orders', level='WARNING') as logs:
+            result = orders.send_order_emails(ORDER)
+        # Emel admin tetap berjaya — pesanan tidak terjejas.
+        self.assertTrue(result)
+        self.assertEqual(len(FakeSMTP.sent), 1)
+        joined = '\n'.join(logs.output)
+        self.assertIn('ORD-2026-0001', joined)
+        self.assertIn('ahmad@kedaikopi.my', joined)
+
+
+class TestSummaryShape(unittest.TestCase):
+    """`summary()` mesti pulangkan dict ringkasan, bukan None.
+
+    Fungsi ini pernah mempunyai `return get_order(conn, order_id)` yang mati
+    selepas `return {...}` — rujukan kepada pemboleh ubah yang tidak wujud
+    dalam skop itu. Ujian ini mengunci bentuk pulangan yang betul.
+    """
+
+    def test_summary_pulangkan_dict(self):
+        conn = MagicMock()
+        cursor = conn.cursor.return_value.__enter__.return_value
+        cursor.fetchone.return_value = (3,)
+        cursor.fetchall.return_value = [('pending', 1, 9900),
+                                        ('paid', 1, 9900),
+                                        ('delivered', 1, 9900)]
+        result = orders.summary(conn)
+        self.assertEqual(result['total'], 3)
+        self.assertEqual(result['by_status'],
+                         {'pending': 1, 'paid': 1, 'delivered': 1})
+        # Hanya 'paid' dan 'delivered' dikira sebagai hasil.
+        self.assertEqual(result['revenue_sen'], 19800)
 
 
 class TestPaymentVerification(unittest.TestCase):
