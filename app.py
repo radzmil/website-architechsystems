@@ -57,6 +57,29 @@ app.config.update(
     SESSION_COOKIE_SECURE=not app.config.get('TESTING', False),
 )
 
+def _clean_scalar(value, default=''):
+    """Bersihkan nilai skalar (harga, saiz, versi) daripada aksara halimunan.
+
+    Nilai yang ditampal ke dashboard Vercel kerap membawa BOM UTF-8 (`\\ufeff`)
+    atau aksara lebar-sifar di hadapan. Untuk URL, `_clean_url()` sudah
+    membuangnya, tetapi nilai seperti `SCRAPER_PRICE_FIRST_YEAR` pula tidak —
+    harga `"\\ufeff99"` muncul sebagai `RM` diikuti aksara halimunan dalam
+    mesej WhatsApp dan pada halaman jualan.
+
+    Args:
+        value: Nilai mentah daripada persekitaran.
+        default: Nilai lalai jika kosong selepas pembersihan.
+
+    Returns:
+        Nilai bersih, atau `default`.
+    """
+    if value is None:
+        return default
+    cleaned = str(value).replace('\ufeff', '').replace('\u200b', '')
+    cleaned = cleaned.strip().strip('"').strip("'").strip()
+    return cleaned or default
+
+
 def _clean_url(value, default=''):
     """Bersihkan URL daripada aksara yang sering tersalah masuk.
 
@@ -157,16 +180,16 @@ SCRAPER_WHATSAPP = os.environ.get(
     'SCRAPER_WHATSAPP', '60183172114').strip()
 
 # Versi yang dipaparkan. Kemas kini apabila ZIP baharu dimuat naik.
-SCRAPER_VERSION = os.environ.get('SCRAPER_VERSION', '1.0.0').strip()
+SCRAPER_VERSION = _clean_scalar(os.environ.get('SCRAPER_VERSION'), '1.0.0')
 
 # Saiz ZIP untuk paparan (bukan dikira automatik).
-SCRAPER_SIZE_MB = os.environ.get('SCRAPER_SIZE_MB', '78').strip()
+SCRAPER_SIZE_MB = _clean_scalar(os.environ.get('SCRAPER_SIZE_MB'), '78')
 
 # Harga pakej (RM). Kosong = papar "Hubungi".
 # Satu pakej sahaja: RM99 tahun pertama, RM149 renew. Percubaan 14 hari percuma.
 SCRAPER_PRICES = {
-    'first_year': os.environ.get('SCRAPER_PRICE_FIRST_YEAR', '99').strip(),
-    'renewal': os.environ.get('SCRAPER_PRICE_RENEWAL', '149').strip(),
+    'first_year': _clean_scalar(os.environ.get('SCRAPER_PRICE_FIRST_YEAR'), '99'),
+    'renewal': _clean_scalar(os.environ.get('SCRAPER_PRICE_RENEWAL'), '149'),
 }
 
 # Video demo pada halaman Scraper (seksyen #demo). Kosong = tiada video.

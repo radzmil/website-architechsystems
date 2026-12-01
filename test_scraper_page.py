@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 from urllib.parse import unquote_plus
 
+import app as app_module
 from app import app
 
 
@@ -323,6 +324,42 @@ class ScraperDownloadTests(unittest.TestCase):
             html = app.test_client().get('/scraper').get_data(as_text=True)
         self.assertIn(url, html)
         self.assertIn('Download ZIP', html)
+
+
+class ScraperPriceCleaningTests(unittest.TestCase):
+    """Nilai harga mestilah bersih daripada BOM dan aksara halimunan.
+
+    Nilai `SCRAPER_PRICE_FIRST_YEAR` ditampal ke dashboard Vercel dengan BOM
+    UTF-8 di hadapan. Sebelum pembersihan, mesej WhatsApp mengandungi
+    `RM%EF%BB%BF99` — harga dengan aksara halimunan yang mengelirukan.
+    """
+
+    def test_harga_tanpa_bom(self):
+        """Harga yang dipaparkan mesti bersih, walau nilai env ada BOM."""
+        for key in ('first_year', 'renewal'):
+            value = app_module.SCRAPER_PRICES[key]
+            self.assertNotIn('\ufeff', value, key)
+            self.assertNotIn('\u200b', value, key)
+            self.assertEqual(value, value.strip(), key)
+
+    def test_clean_scalar_buang_bom_dan_petik(self):
+        for raw in ('\ufeff99', '"99"', "'99'", '  99  ', '\u200b99'):
+            self.assertEqual(app_module._clean_scalar(raw), '99', repr(raw))
+
+    def test_clean_scalar_kosong_pulang_lalai(self):
+        for raw in ('', '   ', None, '\ufeff'):
+            self.assertEqual(app_module._clean_scalar(raw, '78'), '78',
+                             repr(raw))
+
+    def test_mesej_whatsapp_tiada_aksara_halimunan(self):
+        with patch.dict('os.environ', {'SMTP_HOST': '', 'DATABASE_URL': ''}):
+            response = app.test_client().post('/scraper/subscribe', data={
+                'name': 'Ahmad bin Ali', 'phone': '0123456789'})
+        self.assertEqual(response.status_code, 303)
+        location = unquote_plus(response.headers.get('Location', ''))
+        self.assertNotIn('\ufeff', location)
+        self.assertIn('RM99', location)
+        self.assertIn('RM149', location)
 
 
 if __name__ == '__main__':
