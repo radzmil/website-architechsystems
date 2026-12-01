@@ -1,11 +1,11 @@
 {
-  "version": 2,
-  "builds": [
-    {
-      "src": "app.py",
-      "use": "@vercel/python"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{test_*.py,_*.py,seo_audit.py,**/__pycache__/**,.pytest_cache/**,*.md,*.sql,requirements.txt}"
     }
-  ],
+  },
   "routes": [
     {
       "src": "/(.*)",
