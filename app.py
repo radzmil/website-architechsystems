@@ -143,16 +143,16 @@ ARRESTRUCT_WHATSAPP = os.environ.get(
     'ARRESTRUCT_WHATSAPP', '60183172114').strip()
 
 # Versi yang dipaparkan pada halaman muat turun. Kemas kini apabila .exe baharu.
-ARRESTRUCT_VERSION = os.environ.get('ARRESTRUCT_VERSION', '1.0.0').strip()
+ARRESTRUCT_VERSION = _clean_scalar(os.environ.get('ARRESTRUCT_VERSION'), '1.0.0')
 
 # Saiz fail untuk paparan (bukan dikira automatik — elak muat turun semasa render).
-ARRESTRUCT_SIZE_MB = os.environ.get('ARRESTRUCT_SIZE_MB', '36').strip()
+ARRESTRUCT_SIZE_MB = _clean_scalar(os.environ.get('ARRESTRUCT_SIZE_MB'), '36')
 
 # Harga pakej (RM). Kosong = papar "Hubungi". Ditukar melalui env atau template.
 ARRESTRUCT_PRICES = {
-    'trial': os.environ.get('ARRESTRUCT_PRICE_TRIAL', '0').strip(),
-    'personal': os.environ.get('ARRESTRUCT_PRICE_PERSONAL', '').strip(),
-    'business': os.environ.get('ARRESTRUCT_PRICE_BUSINESS', '').strip(),
+    'trial': _clean_scalar(os.environ.get('ARRESTRUCT_PRICE_TRIAL'), '0'),
+    'personal': _clean_scalar(os.environ.get('ARRESTRUCT_PRICE_PERSONAL')),
+    'business': _clean_scalar(os.environ.get('ARRESTRUCT_PRICE_BUSINESS')),
 }
 
 # Video demo pada halaman Arrestruct (seksyen #demo).
